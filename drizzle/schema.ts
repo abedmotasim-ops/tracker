@@ -1,17 +1,10 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, boolean } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
  */
 export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
   id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
   openId: varchar("openId", { length: 64 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
@@ -27,13 +20,13 @@ export type InsertUser = typeof users.$inferInsert;
 
 // Activity types enum
 export const activityTypes = [
-  'food',           // طعام
-  'water',          // مياه
-  'medical',        // نقطة طبية
-  'education',      // مدرسة
-  'food_packages',  // طرود غذائية
-  'health_packages', // طرود صحية
-  'other',          // أخرى
+  'food',
+  'water',
+  'medical',
+  'education',
+  'food_packages',
+  'health_packages',
+  'other',
 ] as const;
 
 export type ActivityType = (typeof activityTypes)[number];
@@ -68,6 +61,7 @@ export const activities = mysqlTable('activities', {
   startTime: varchar('startTime', { length: 5 }),
   endTime: varchar('endTime', { length: 5 }),
   teamMembers: text('teamMembers'),
+  customActivityType: varchar('customActivityType', { length: 255 }),
   googleSheetsRowId: varchar('googleSheetsRowId', { length: 255 }),
   createdAt: timestamp('createdAt').defaultNow().notNull(),
   updatedAt: timestamp('updatedAt').defaultNow().onUpdateNow().notNull(),
@@ -77,7 +71,23 @@ export type Activity = typeof activities.$inferSelect;
 export type InsertActivity = typeof activities.$inferInsert;
 
 /**
- * Invoices/Notifications table - stores invoice files, payment notifications, and transfers
+ * Activity edits history - tracks changes to activities
+ */
+export const activityEdits = mysqlTable('activityEdits', {
+  id: int('id').autoincrement().primaryKey(),
+  activityId: int('activityId').notNull().references(() => activities.id, { onDelete: 'cascade' }),
+  userId: int('userId').notNull().references(() => users.id),
+  changedFields: text('changedFields'), // JSON of changed fields
+  oldValues: text('oldValues'), // JSON of old values
+  newValues: text('newValues'), // JSON of new values
+  editedAt: timestamp('editedAt').defaultNow().notNull(),
+});
+
+export type ActivityEdit = typeof activityEdits.$inferSelect;
+export type InsertActivityEdit = typeof activityEdits.$inferInsert;
+
+/**
+ * Invoices/Notifications table
  */
 export const invoices = mysqlTable('invoices', {
   id: int('id').autoincrement().primaryKey(),
@@ -96,7 +106,22 @@ export type Invoice = typeof invoices.$inferSelect;
 export type InsertInvoice = typeof invoices.$inferInsert;
 
 /**
- * Google Sheets Integration - tracks sync status
+ * Members/Access control - manage who has access to the organization
+ */
+export const organizationMembers = mysqlTable('organizationMembers', {
+  id: int('id').autoincrement().primaryKey(),
+  userId: int('userId').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  membershipType: mysqlEnum('membershipType', ['owner', 'editor', 'viewer']).notNull().default('viewer'),
+  joinedAt: timestamp('joinedAt').defaultNow().notNull(),
+  createdAt: timestamp('createdAt').defaultNow().notNull(),
+  updatedAt: timestamp('updatedAt').defaultNow().onUpdateNow().notNull(),
+});
+
+export type OrganizationMember = typeof organizationMembers.$inferSelect;
+export type InsertOrganizationMember = typeof organizationMembers.$inferInsert;
+
+/**
+ * Google Sheets Integration
  */
 export const googleSheetsSync = mysqlTable('googleSheetsSync', {
   id: int('id').autoincrement().primaryKey(),
@@ -112,7 +137,7 @@ export type GoogleSheetsSync = typeof googleSheetsSync.$inferSelect;
 export type InsertGoogleSheetsSync = typeof googleSheetsSync.$inferInsert;
 
 /**
- * Google Drive Integration - tracks folder and settings
+ * Google Drive Integration
  */
 export const googleDriveSettings = mysqlTable('googleDriveSettings', {
   id: int('id').autoincrement().primaryKey(),
