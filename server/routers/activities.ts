@@ -112,39 +112,28 @@ export const activitiesRouter = router({
     try {
       const activities = await getActivitiesByUser(ctx.user.id);
 
-      const stats = {
+      const stats: any = {
         totalActivities: activities.length,
         totalBeneficiaries: activities.reduce((sum, a) => sum + a.beneficiaries, 0),
         totalAmount: activities.reduce((sum, a) => sum + a.amount, 0),
         byType: {
-          food: {
-            count: 0,
-            beneficiaries: 0,
-            amount: 0,
-          },
-          water: {
-            count: 0,
-            beneficiaries: 0,
-            amount: 0,
-          },
-          medical: {
-            count: 0,
-            beneficiaries: 0,
-            amount: 0,
-          },
-          education: {
-            count: 0,
-            beneficiaries: 0,
-            amount: 0,
-          },
+          food: { count: 0, beneficiaries: 0, amount: 0 },
+          water: { count: 0, beneficiaries: 0, amount: 0 },
+          medical: { count: 0, beneficiaries: 0, amount: 0 },
+          education: { count: 0, beneficiaries: 0, amount: 0 },
+          food_packages: { count: 0, beneficiaries: 0, amount: 0 },
+          health_packages: { count: 0, beneficiaries: 0, amount: 0 },
+          other: { count: 0, beneficiaries: 0, amount: 0 },
         },
       };
 
       activities.forEach((activity) => {
-        const type = activity.type as 'food' | 'water' | 'medical' | 'education';
-        stats.byType[type].count += 1;
-        stats.byType[type].beneficiaries += activity.beneficiaries;
-        stats.byType[type].amount += activity.amount;
+        const type = activity.type;
+        if (stats.byType[type]) {
+          stats.byType[type].count += 1;
+          stats.byType[type].beneficiaries += activity.beneficiaries;
+          stats.byType[type].amount += activity.amount;
+        }
       });
 
       return stats;

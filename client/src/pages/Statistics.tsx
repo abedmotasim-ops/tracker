@@ -8,6 +8,9 @@ const activityTypeLabels: Record<string, { label: string; icon: string; color: s
   water: { label: 'مياه', icon: '💧', color: 'bg-blue-100 text-blue-700' },
   medical: { label: 'نقطة طبية', icon: '⚕️', color: 'bg-red-100 text-red-700' },
   education: { label: 'مدرسة', icon: '📚', color: 'bg-green-100 text-green-700' },
+  food_packages: { label: 'طرود غذائية', icon: '📦', color: 'bg-yellow-100 text-yellow-700' },
+  health_packages: { label: 'طرود صحية', icon: '🏥', color: 'bg-pink-100 text-pink-700' },
+  other: { label: 'أخرى', icon: '📌', color: 'bg-gray-100 text-gray-700' },
 };
 
 export default function Statistics() {
@@ -120,7 +123,7 @@ export default function Statistics() {
                       <div className="text-right md:text-left">
                         <p className="text-sm opacity-75">متوسط القيمة</p>
                         <p className="text-2xl font-bold">
-                          ${formatAmount(data.count > 0 ? data.amount / data.count : 0)}
+                          ${formatAmount((data as any).count > 0 ? (data as any).amount / (data as any).count : 0)}
                         </p>
                       </div>
                     </div>
@@ -138,9 +141,9 @@ export default function Statistics() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {Object.entries(stats.byType).map(([type, data]) => {
-                const typeInfo = activityTypeLabels[type];
-                const percentage = stats.totalActivities > 0 ? (data.count / stats.totalActivities) * 100 : 0;
+              {Object.entries((stats as any).byType).map(([type, data]: [string, any]) => {
+                const typeInfo = activityTypeLabels[type] || { label: type, icon: '📌', color: 'bg-gray-100 text-gray-700' };
+                const percentage = (stats as any).totalActivities > 0 ? (data.count / (stats as any).totalActivities) * 100 : 0;
                 return (
                   <div key={type}>
                     <div className="flex justify-between items-center mb-2">
