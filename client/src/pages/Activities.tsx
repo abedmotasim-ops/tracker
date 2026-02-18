@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,19 +9,12 @@ import { trpc } from '@/lib/trpc';
 import { Loader2, Plus, Trash2, Download, FileText, Edit2 } from 'lucide-react';
 import { exportToExcel, exportToPDF } from '@/lib/export';
 import { toast } from 'sonner';
-
-const activityTypeLabels: Record<string, { label: string; icon: string }> = {
-  food: { label: 'طعام', icon: '🍲' },
-  water: { label: 'مياه', icon: '💧' },
-  medical: { label: 'نقطة طبية', icon: '⚕️' },
-  education: { label: 'مدرسة', icon: '📚' },
-  food_packages: { label: 'طرود غذائية', icon: '📦' },
-  health_packages: { label: 'طرود صحية', icon: '🏥' },
-  other: { label: 'أخرى', icon: '📌' },
-};
+import { useLanguage } from '@/hooks/useLanguage';
+import { formatDateNumeric, getTextAlign } from '@/lib/dateFormatter';
 
 export default function Activities() {
   const [, navigate] = useLocation();
+  const { t, language } = useLanguage();
   const [searchText, setSearchText] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [filterDateFrom, setFilterDateFrom] = useState('');
@@ -30,6 +23,16 @@ export default function Activities() {
   const [exportDateTo, setExportDateTo] = useState('');
 
   const { data: activities = [], isLoading } = trpc.activities.list.useQuery();
+
+  const activityTypeLabels: Record<string, { label: string; icon: string }> = {
+    food: { label: t('food'), icon: '🍲' },
+    water: { label: t('water'), icon: '💧' },
+    medical: { label: t('medical'), icon: '⚕️' },
+    education: { label: t('education'), icon: '📚' },
+    foodPackages: { label: t('foodPackages'), icon: '📦' },
+    healthPackages: { label: t('healthPackages'), icon: '🏥' },
+    other: { label: t('other'), icon: '📌' },
+  };
 
   const filteredActivities = useMemo(() => {
     return activities.filter((activity) => {
@@ -65,13 +68,11 @@ export default function Activities() {
     });
   }, [activities, searchText, filterType, filterDateFrom, filterDateTo]);
 
-  const formatDate = (date: Date | string) => {
-    const d = new Date(date);
-    return d.toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
-  };
-
   const formatAmount = (amount: number) => {
-    return (amount / 100).toLocaleString('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (amount / 100).toLocaleString(language === 'ar' ? 'ar-SA' : language === 'en' ? 'en-US' : 'de-DE', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
   };
 
   const getExportData = () => {
@@ -79,51 +80,70 @@ export default function Activities() {
       if (exportDateFrom) {
         const activityDate = new Date(activity.date);
         const fromDate = new Date(exportDateFrom);
-        if (activityDate < fromDate) return false;
+        if (activityDate < fromDate) {
+          return false;
+        }
       }
+
       if (exportDateTo) {
         const activityDate = new Date(activity.date);
         const toDate = new Date(exportDateTo);
         toDate.setHours(23, 59, 59, 999);
-        if (activityDate > toDate) return false;
+        if (activityDate > toDate) {
+          return false;
+        }
       }
+
       return true;
     });
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     try {
-      const dataToExport = getExportData().map((activity) => ({
-        'نوع النشاط': activityTypeLabels[activity.type]?.label || activity.type,
-        'التاريخ': formatDate(activity.date),
-        'الموقع': activity.location,
-        'عدد المستفيدين': activity.beneficiaries,
-        'القيمة': `${formatAmount(activity.amount)} ${activity.currency}`,
-        'الوصف': activity.description || '-',
+      const data = getExportData().map((activity) => ({
+        [t('activityType')]: activityTypeLabels[activity.type]?.label || activity.type,
+        [t('date')]: formatDateNumeric(activity.date),
+        [t('location')]: activity.location,
+        [t('beneficiaries')]: activity.beneficiaries,
+        [t('amount')]: formatAmount(activity.amount),
       }));
 
-      exportToExcel(dataToExport, 'النشاطات');
-      toast.success('تم تصدير البيانات إلى Excel بنجاح');
+      await exportToExcel(data, `${t('activities')}_${new Date().toISOString().split('T')[0]}`);
+      toast.success(t('success'));
     } catch (error) {
-      toast.error('حدث خطأ أثناء التصدير');
+      toast.error(t('error'));
     }
   };
 
-  const handleExportPDF = () => {
+  const handleExportPDF = async () => {
     try {
-      const dataToExport = getExportData().map((activity) => ({
-        'نوع النشاط': activityTypeLabels[activity.type]?.label || activity.type,
-        'التاريخ': formatDate(activity.date),
-        'الموقع': activity.location,
-        'عدد المستفيدين': activity.beneficiaries,
-        'القيمة': `${formatAmount(activity.amount)} ${activity.currency}`,
-        'الوصف': activity.description || '-',
+      const data = getExportData().map((activity) => ({
+        [t('activityType')]: activityTypeLabels[activity.type]?.label || activity.type,
+        [t('date')]: formatDateNumeric(activity.date),
+        [t('location')]: activity.location,
+        [t('beneficiaries')]: activity.beneficiaries,
+        [t('amount')]: formatAmount(activity.amount),
       }));
 
-      exportToPDF(dataToExport, 'النشاطات');
-      toast.success('تم تصدير البيانات إلى PDF بنجاح');
+      await exportToPDF(data, `${t('activities')}_${new Date().toISOString().split('T')[0]}`);
+      toast.success(t('success'));
     } catch (error) {
-      toast.error('حدث خطأ أثناء التصدير');
+      toast.error(t('error'));
+    }
+  };
+
+  const deleteActivityMutation = trpc.activities.delete.useMutation({
+    onSuccess: () => {
+      toast.success(t('success'));
+    },
+    onError: () => {
+      toast.error(t('error'));
+    },
+  });
+
+  const handleDelete = (id: number) => {
+    if (confirm(t('deleteConfirm'))) {
+      deleteActivityMutation.mutate({ id });
     }
   };
 
@@ -132,152 +152,129 @@ export default function Activities() {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-12 h-12 animate-spin text-indigo-600 mx-auto mb-4" />
-          <p className="text-gray-600">جاري تحميل النشاطات...</p>
+          <p className="text-gray-600">{t('loading')}</p>
         </div>
       </div>
     );
   }
 
+  const textAlign = getTextAlign(language);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-8" style={{ textAlign }}>
           <Button
             variant="outline"
             onClick={() => navigate('/')}
-            className="gap-2"
+            className="gap-2 mb-4"
           >
-            ← العودة للرئيسية
+            {language === 'ar' ? '← العودة للرئيسية' : language === 'en' ? '← Back to Home' : '← Zurück zur Startseite'}
           </Button>
+          <h1 className="text-3xl font-bold text-gray-900">{t('activities')}</h1>
+          <p className="text-gray-600 mt-2">{t('recentActivities')}</p>
         </div>
 
-        {/* Export Options Card */}
-        <Card className="mb-8 bg-indigo-50 border-indigo-200">
-          <CardHeader className="text-right">
-            <CardTitle>خيارات التصدير</CardTitle>
+        {/* Filters */}
+        <Card className="shadow-lg mb-6">
+          <CardHeader>
+            <CardTitle style={{ textAlign }}>{t('filters')}</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-              {/* Export from date */}
-              <div>
-                <Label className="text-right block mb-2">من التاريخ (للتصدير)</Label>
-                <Input
-                  type="date"
-                  value={exportDateFrom}
-                  onChange={(e) => setExportDateFrom(e.target.value)}
-                  className="text-right"
-                />
-              </div>
-              {/* Export to date */}
-              <div>
-                <Label className="text-right block mb-2">إلى التاريخ (للتصدير)</Label>
-                <Input
-                  type="date"
-                  value={exportDateTo}
-                  onChange={(e) => setExportDateTo(e.target.value)}
-                  className="text-right"
-                />
-              </div>
-              {/* Export buttons */}
-              <div className="flex gap-2 items-end">
-                <Button
-                  onClick={handleExportExcel}
-                  variant="outline"
-                  className="gap-2 flex-1"
-                  disabled={getExportData().length === 0}
-                >
-                  <Download className="w-4 h-4" />
-                  Excel
-                </Button>
-                <Button
-                  onClick={handleExportPDF}
-                  variant="outline"
-                  className="gap-2 flex-1"
-                  disabled={getExportData().length === 0}
-                >
-                  <FileText className="w-4 h-4" />
-                  PDF
-                </Button>
-              </div>
-            </div>
-            <p className="text-sm text-gray-600 text-right">عدد النشاطات المراد تصديرها: <span className="font-semibold text-indigo-600">{getExportData().length}</span></p>
-          </CardContent>
-        </Card>
-
-        <div className="flex justify-between items-center mb-8">
-          <div />
-          <div className="flex gap-2">
-            <Button
-              onClick={() => navigate('/add-activity')}
-              className="bg-indigo-600 hover:bg-indigo-700 gap-2"
-            >
-              <Plus className="w-4 h-4" />
-              نشاط جديد
-            </Button>
-          </div>
-        </div>
-
-        {/* Filters Card */}
-        <Card className="mb-8">
-          <CardHeader className="text-right">
-            <CardTitle>البحث والفلترة</CardTitle>
-          </CardHeader>
-          <CardContent>
+          <CardContent className="p-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {/* Search by location */}
               <div>
-                <Label className="text-right block mb-2">البحث حسب الموقع</Label>
+                <Label style={{ textAlign }}>{t('search')}</Label>
                 <Input
-                  placeholder="ابحث عن موقع..."
+                  type="text"
+                  placeholder={t('location')}
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
-                  className="text-right"
+                  style={{ textAlign }}
                 />
               </div>
 
-              {/* Filter by type */}
               <div>
-                <Label className="text-right block mb-2">نوع النشاط</Label>
+                <Label style={{ textAlign }}>{t('filterByType')}</Label>
                 <Select value={filterType} onValueChange={setFilterType}>
-                  <SelectTrigger className="text-right">
+                  <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">الكل</SelectItem>
-                    {Object.entries(activityTypeLabels).map(([value, { label, icon }]) => (
-                      <SelectItem key={value} value={value}>
-                        {icon} {label}
+                    <SelectItem value="all">{t('all')}</SelectItem>
+                    {Object.entries(activityTypeLabels).map(([type, { label }]) => (
+                      <SelectItem key={type} value={type}>
+                        {label}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
 
-              {/* Filter from date */}
               <div>
-                <Label className="text-right block mb-2">من التاريخ</Label>
+                <Label style={{ textAlign }}>{t('fromDate')}</Label>
                 <Input
                   type="date"
                   value={filterDateFrom}
                   onChange={(e) => setFilterDateFrom(e.target.value)}
-                  className="text-right"
+                  style={{ textAlign }}
                 />
               </div>
 
-              {/* Filter to date */}
               <div>
-                <Label className="text-right block mb-2">إلى التاريخ</Label>
+                <Label style={{ textAlign }}>{t('toDate')}</Label>
                 <Input
                   type="date"
                   value={filterDateTo}
                   onChange={(e) => setFilterDateTo(e.target.value)}
-                  className="text-right"
+                  style={{ textAlign }}
                 />
               </div>
             </div>
 
-            <div className="mt-4 text-right text-sm text-gray-600">
-              عدد النشاطات: <span className="font-semibold text-indigo-600">{filteredActivities.length}</span>
+            <div className="mt-4 border-t pt-4">
+              <p className="font-semibold mb-3" style={{ textAlign }}>{t('export')}</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <Label style={{ textAlign }}>{t('fromDate')}</Label>
+                  <Input
+                    type="date"
+                    value={exportDateFrom}
+                    onChange={(e) => setExportDateFrom(e.target.value)}
+                    style={{ textAlign }}
+                  />
+                </div>
+
+                <div>
+                  <Label style={{ textAlign }}>{t('toDate')}</Label>
+                  <Input
+                    type="date"
+                    value={exportDateTo}
+                    onChange={(e) => setExportDateTo(e.target.value)}
+                    style={{ textAlign }}
+                  />
+                </div>
+
+                <div className="flex gap-2 items-end">
+                  <Button
+                    onClick={handleExportExcel}
+                    variant="outline"
+                    className="gap-2 flex-1"
+                  >
+                    <Download className="w-4 h-4" />
+                    Excel
+                  </Button>
+                </div>
+
+                <div className="flex gap-2 items-end">
+                  <Button
+                    onClick={handleExportPDF}
+                    className="bg-indigo-600 hover:bg-indigo-700 gap-2 flex-1"
+                  >
+                    <Download className="w-4 h-4" />
+                    PDF
+                  </Button>
+                </div>
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -285,74 +282,57 @@ export default function Activities() {
         {/* Activities List */}
         <div className="space-y-4">
           {filteredActivities.length === 0 ? (
-            <Card>
-              <CardContent className="py-12 text-center">
-                <p className="text-gray-500 mb-4">لا توجد نشاطات تطابق معايير البحث</p>
-                <Button onClick={() => navigate('/add-activity')} className="gap-2">
-                  <Plus className="w-4 h-4" />
-                  إضافة نشاط جديد
-                </Button>
+            <Card className="shadow-lg">
+              <CardContent className="p-6 text-center">
+                <p className="text-gray-600">{t('noData')}</p>
               </CardContent>
             </Card>
           ) : (
             filteredActivities.map((activity) => (
-              <Card key={activity.id} className="hover:shadow-md transition">
-                <CardContent className="pt-6">
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="flex-1 text-right">
-                      <div className="flex items-center gap-2 justify-end mb-2">
+              <Card key={activity.id} className="shadow-lg hover:shadow-xl transition">
+                <CardContent className="p-6">
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div className="flex-1" style={{ textAlign }}>
+                      <div className="flex items-center gap-2 mb-2">
                         <span className="text-2xl">{activityTypeLabels[activity.type]?.icon}</span>
-                        <h3 className="font-semibold text-lg text-gray-900">
-                          {activityTypeLabels[activity.type]?.label || activity.type}
-                        </h3>
+                        <h3 className="text-lg font-semibold">{activityTypeLabels[activity.type]?.label}</h3>
                       </div>
-                      <p className="text-sm text-gray-600">{formatDate(activity.date)}</p>
+                      <div className="space-y-1 text-sm text-gray-600">
+                        <p>
+                          <span className="font-semibold">{t('date')}:</span> {formatDateNumeric(activity.date)}
+                        </p>
+                        <p>
+                          <span className="font-semibold">{t('location')}:</span> {activity.location}
+                        </p>
+                        <p>
+                          <span className="font-semibold">{t('beneficiaries')}:</span> {activity.beneficiaries.toLocaleString(language === 'ar' ? 'ar-SA' : language === 'en' ? 'en-US' : 'de-DE')}
+                        </p>
+                        <p>
+                          <span className="font-semibold">{t('amount')}:</span> ${formatAmount(activity.amount)}
+                        </p>
+                      </div>
                     </div>
+
                     <div className="flex gap-2">
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
-                        className="text-blue-600 hover:text-blue-700"
                         onClick={() => navigate(`/edit-activity/${activity.id}`)}
+                        className="gap-2"
                       >
                         <Edit2 className="w-4 h-4" />
+                        {t('edit')}
                       </Button>
                       <Button
-                        variant="ghost"
+                        variant="destructive"
                         size="sm"
-                        className="text-red-600 hover:text-red-700"
-                        onClick={() => {
-                          // TODO: Implement delete functionality
-                          toast.success('تم حذف النشاط');
-                        }}
+                        onClick={() => handleDelete(activity.id)}
+                        className="gap-2"
                       >
                         <Trash2 className="w-4 h-4" />
+                        {t('delete')}
                       </Button>
                     </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div className="text-right">
-                      <p className="text-sm text-gray-600">الموقع</p>
-                      <p className="font-semibold text-gray-900">📍 {activity.location}</p>
-                    </div>
-                    <div className="text-left">
-                      <p className="text-sm text-gray-600">عدد المستفيدين</p>
-                      <p className="font-semibold text-gray-900">{activity.beneficiaries}</p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="text-right">
-                      <p className="text-sm text-gray-600">القيمة</p>
-                      <p className="font-semibold text-indigo-600">{formatAmount(activity.amount)} {activity.currency}</p>
-                    </div>
-                    {activity.description && (
-                      <div className="text-left">
-                        <p className="text-sm text-gray-600">الوصف</p>
-                        <p className="text-sm text-gray-700">{activity.description}</p>
-                      </div>
-                    )}
                   </div>
                 </CardContent>
               </Card>

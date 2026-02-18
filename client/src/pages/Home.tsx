@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Select,
   SelectContent,
@@ -16,19 +16,21 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { trpc } from '@/lib/trpc';
 import { Calendar, Users, TrendingUp, Plus, Camera, List } from 'lucide-react';
 import { toast } from 'sonner';
-import { useRef } from 'react';
+import { formatDateNumeric, getTextAlign, getTextDirection } from '@/lib/dateFormatter';
 
 type PeriodType = 'week' | 'two_weeks' | 'month' | 'six_months' | 'year' | 'all';
 
 export default function Home() {
   const { user, loading, isAuthenticated, logout } = useAuth();
   const [, navigate] = useLocation();
-  const { t, isArabic } = useLanguage();
+  const { t, language } = useLanguage();
   const [recentActivities, setRecentActivities] = useState<any[]>([]);
   const [beneficiariesPeriod, setBeneficiariesPeriod] = useState<PeriodType>('month');
   const [amountPeriod, setAmountPeriod] = useState<PeriodType>('month');
+  const [coverImageUrl, setCoverImageUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const { data: activitiesData, isLoading: activitiesLoading } = trpc.activities.list.useQuery(
+  const { data: activitiesData } = trpc.activities.list.useQuery(
     undefined,
     { enabled: isAuthenticated }
   );
@@ -37,18 +39,16 @@ export default function Home() {
     enabled: isAuthenticated,
   });
 
+  const uploadCoverImageMutation = trpc.images.uploadCoverImage.useMutation();
+  const { data: activeCoverImage } = trpc.images.getActiveCoverImage.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
+
   useEffect(() => {
     if (activitiesData) {
       setRecentActivities(activitiesData);
     }
   }, [activitiesData]);
-
-  const fileInputRef: any = useRef<HTMLInputElement>(null);
-  const [coverImageUrl, setCoverImageUrl] = useState<string | null>(null);
-  const uploadCoverImageMutation = trpc.images.uploadCoverImage.useMutation();
-  const { data: activeCoverImage } = trpc.images.getActiveCoverImage.useQuery(undefined, {
-    enabled: isAuthenticated,
-  });
 
   useEffect(() => {
     if (activeCoverImage?.imageUrl) {
@@ -77,11 +77,11 @@ export default function Home() {
           fileSize: file.size,
         });
 
-        toast.success('تم رفع صورة الغلاف بنجاح');
+        toast.success(t('success'));
       };
       reader.readAsDataURL(file);
     } catch (error) {
-      toast.error('فشل رفع صورة الغلاف');
+      toast.error(t('error'));
     }
   };
 
@@ -133,6 +133,9 @@ export default function Home() {
     }).length;
   };
 
+  const textAlign = getTextAlign(language);
+  const textDirection = getTextDirection(language);
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -146,11 +149,11 @@ export default function Home() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 px-4">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 px-4" dir={textDirection}>
         <div className="max-w-md w-full text-center">
           <div className="mb-8">
-            <h1 className="text-4xl font-bold text-gray-900 mb-4 text-right">{t('welcomeTitle')}</h1>
-            <p className="text-gray-600 text-lg text-right">{t('welcomeDescription')}</p>
+            <h1 className="text-4xl font-bold text-gray-900 mb-4" style={{ textAlign }}>{t('welcomeTitle')}</h1>
+            <p className="text-gray-600 text-lg" style={{ textAlign }}>{t('welcomeDescription')}</p>
           </div>
 
           <div className="bg-white rounded-lg shadow-lg p-8 mb-6">
@@ -159,27 +162,31 @@ export default function Home() {
                 <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
                   <span className="text-blue-600 font-bold">✓</span>
                 </div>
-                <p className="text-gray-700 text-right">تسجيل النشاطات اليومية بسهولة</p>
+                <span style={{ textAlign: 'right' }}>{t('addNewActivity')}</span>
               </div>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
                   <span className="text-green-600 font-bold">✓</span>
                 </div>
-                <p className="text-gray-700 text-right">رفع الفواتير والمستندات</p>
+                <span style={{ textAlign: 'right' }}>{t('totalActivities')}</span>
               </div>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
                   <span className="text-purple-600 font-bold">✓</span>
                 </div>
-                <p className="text-gray-700 text-right">إحصائيات وتقارير شهرية</p>
+                <span style={{ textAlign: 'right' }}>{t('reports')}</span>
               </div>
             </div>
 
-            <a href={getLoginUrl()}>
+            <a href={getLoginUrl()} className="w-full">
               <Button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
-                دخول الآن
+                {language === 'ar' ? 'دخول' : language === 'en' ? 'Login' : 'Anmelden'}
               </Button>
             </a>
+          </div>
+
+          <div className="flex justify-center">
+            <LanguageSwitcher />
           </div>
         </div>
       </div>
@@ -187,19 +194,16 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      {/* Header with Language Switcher */}
-      <div className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100" dir={textDirection}>
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-4">
-            <LanguageSwitcher />
             <Button
               variant="ghost"
               size="icon"
-              className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-              title="رفع صورة الغلاف"
               onClick={handleCoverImageClick}
               disabled={uploadCoverImageMutation.isPending}
+              title={t('uploadCoverImage')}
             >
               <Camera className="w-5 h-5" />
             </Button>
@@ -218,40 +222,38 @@ export default function Home() {
               {t('logout')}
             </Button>
           </div>
-          <div className="text-right">
+          <div style={{ textAlign }}>
             <h1 className="text-2xl font-bold text-gray-900">{t('welcomeTitle')}</h1>
-            <p className="text-gray-600">مرحباً {user?.name}</p>
+            <p className="text-gray-600">{language === 'ar' ? `مرحباً ${user?.name}` : language === 'en' ? `Hello ${user?.name}` : `Hallo ${user?.name}`}</p>
           </div>
         </div>
-      </div>
 
-      {/* Cover Image Section */}
-      {coverImageUrl && (
-        <div className="mb-8 rounded-lg overflow-hidden shadow-lg">
-          <img
-            src={coverImageUrl}
-            alt="صورة الغلاف"
-            className="w-full h-64 object-cover"
-          />
-        </div>
-      )}
+        {/* Cover Image Section */}
+        {coverImageUrl && (
+          <div className="mb-8 rounded-lg overflow-hidden shadow-lg">
+            <img
+              src={coverImageUrl}
+              alt={t('uploadCoverImage')}
+              className="w-full h-64 object-cover"
+            />
+          </div>
+        )}
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Activities Count Card */}
-        <Card className="md:col-span-1 cursor-pointer hover:shadow-lg transition" onClick={() => navigate('/activities')}>
+        <Card className="md:col-span-1 cursor-pointer hover:shadow-lg transition mb-8" onClick={() => navigate('/activities')}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-right">إجمالي النشاطات</CardTitle>
+            <CardTitle className="text-sm font-medium" style={{ textAlign }}>{t('totalActivities')}</CardTitle>
             <List className="h-4 w-4 text-indigo-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-right">
+            <div className="text-3xl font-bold" style={{ textAlign }}>
               {activitiesData?.filter((a: any) => {
                 const actDate = new Date(a.date);
                 const now = new Date();
                 return actDate.getMonth() === now.getMonth() && actDate.getFullYear() === now.getFullYear();
               }).length || 0}
             </div>
-            <p className="text-xs text-gray-500 text-right mt-1">انقر لعرض جميع النشاطات</p>
+            <p className="text-xs text-gray-500 mt-1" style={{ textAlign }}>{t('currentMonth')}</p>
           </CardContent>
         </Card>
 
@@ -259,146 +261,160 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-right">النشاطات الشهرية</CardTitle>
+              <CardTitle className="text-sm font-medium" style={{ textAlign }}>{t('monthlyActivities')}</CardTitle>
               <TrendingUp className="h-4 w-4 text-blue-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-right">{statsData?.totalActivities || 0}</div>
-              <p className="text-xs text-gray-500 text-right">النشاطات المسجلة</p>
+              <div className="text-2xl font-bold" style={{ textAlign }}>{statsData?.totalActivities || 0}</div>
+              <p className="text-xs text-gray-500 mt-1" style={{ textAlign }}>{t('currentMonth')}</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-right">النشاطات الشهرية</CardTitle>
+              <CardTitle className="text-sm font-medium" style={{ textAlign }}>{t('monthlyActivities')}</CardTitle>
               <Calendar className="h-4 w-4 text-orange-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-right">{getCurrentMonthActivities()}</div>
-              <p className="text-xs text-gray-500 text-right">خلال الشهر الجاري</p>
+              <div className="text-2xl font-bold" style={{ textAlign }}>{getCurrentMonthActivities()}</div>
+              <p className="text-xs text-gray-500 mt-1" style={{ textAlign }}>{t('currentMonth')}</p>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader className="pb-2">
-              <div className="flex justify-between items-start mb-2">
-                <Users className="h-4 w-4 text-green-600" />
-                <CardTitle className="text-sm font-medium text-right">إجمالي المستفيدين</CardTitle>
-              </div>
-              <Select value={beneficiariesPeriod} onValueChange={(value: any) => setBeneficiariesPeriod(value)}>
-                <SelectTrigger className="h-8 text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="week">أسبوع</SelectItem>
-                  <SelectItem value="two_weeks">أسبوعين</SelectItem>
-                  <SelectItem value="month">شهر</SelectItem>
-                  <SelectItem value="six_months">6 شهور</SelectItem>
-                  <SelectItem value="year">سنة</SelectItem>
-                  <SelectItem value="all">كامل الفترة</SelectItem>
-                </SelectContent>
-              </Select>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium" style={{ textAlign }}>{t('totalBeneficiaries')}</CardTitle>
+              <Users className="h-4 w-4 text-green-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-right">{beneficiariesStats.beneficiaries}</div>
-              <p className="text-xs text-gray-500 text-right">المستفيدون من النشاطات</p>
+              <div className="text-2xl font-bold" style={{ textAlign }}>
+                {beneficiariesStats.beneficiaries.toLocaleString(language === 'ar' ? 'ar-SA' : language === 'en' ? 'en-US' : 'de-DE')}
+              </div>
+              <div className="mt-2">
+                <label className="text-xs text-gray-600" style={{ textAlign }}>{t('period')}:</label>
+                <Select value={beneficiariesPeriod} onValueChange={(value: any) => setBeneficiariesPeriod(value)}>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="week">{t('week')}</SelectItem>
+                    <SelectItem value="two_weeks">{t('twoWeeks')}</SelectItem>
+                    <SelectItem value="month">{t('month')}</SelectItem>
+                    <SelectItem value="six_months">{t('sixMonths')}</SelectItem>
+                    <SelectItem value="year">{t('year')}</SelectItem>
+                    <SelectItem value="all">{t('all')}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader className="pb-2">
-              <div className="flex justify-between items-start mb-2">
-                <Calendar className="h-4 w-4 text-purple-600" />
-                <CardTitle className="text-sm font-medium text-right">القيمة الإجمالية</CardTitle>
-              </div>
-              <Select value={amountPeriod} onValueChange={(value: any) => setAmountPeriod(value)}>
-                <SelectTrigger className="h-8 text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="week">أسبوع</SelectItem>
-                  <SelectItem value="two_weeks">أسبوعين</SelectItem>
-                  <SelectItem value="month">شهر</SelectItem>
-                  <SelectItem value="six_months">6 شهور</SelectItem>
-                  <SelectItem value="year">سنة</SelectItem>
-                  <SelectItem value="all">كامل الفترة</SelectItem>
-                </SelectContent>
-              </Select>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium" style={{ textAlign }}>{t('totalAmount')}</CardTitle>
+              <TrendingUp className="h-4 w-4 text-indigo-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-right">
-                {(amountStats.amount / 100).toLocaleString('ar-SA')} USD
+              <div className="text-2xl font-bold" style={{ textAlign }}>
+                ${(amountStats.amount / 100).toLocaleString(language === 'ar' ? 'ar-SA' : language === 'en' ? 'en-US' : 'de-DE', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
               </div>
-              <p className="text-xs text-gray-500 text-right">القيمة المالية للنشاطات</p>
+              <div className="mt-2">
+                <label className="text-xs text-gray-600" style={{ textAlign }}>{t('period')}:</label>
+                <Select value={amountPeriod} onValueChange={(value: any) => setAmountPeriod(value)}>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="week">{t('week')}</SelectItem>
+                    <SelectItem value="two_weeks">{t('twoWeeks')}</SelectItem>
+                    <SelectItem value="month">{t('month')}</SelectItem>
+                    <SelectItem value="six_months">{t('sixMonths')}</SelectItem>
+                    <SelectItem value="year">{t('year')}</SelectItem>
+                    <SelectItem value="all">{t('all')}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </CardContent>
           </Card>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="mb-8 flex gap-4">
-          <Button
-            onClick={() => navigate('/add-activity')}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            {t('addNewActivity')}
-          </Button>
         </div>
 
         {/* Recent Activities */}
-        <Card>
-          <CardHeader className="text-right">
-            <CardTitle>{t('recentActivities')}</CardTitle>
-            <CardDescription>آخر 10 نشاطات مسجلة</CardDescription>
+        <Card className="shadow-lg">
+          <CardHeader>
+            <CardTitle style={{ textAlign }}>{t('recentActivities')}</CardTitle>
           </CardHeader>
           <CardContent>
-            {activitiesLoading ? (
-              <div className="text-center py-8">
-                <p className="text-gray-500">جاري التحميل...</p>
-              </div>
-            ) : recentActivities.length === 0 ? (
-              <div className="text-center py-8">
-                <p className="text-gray-500">{t('noData')}</p>
-              </div>
+            {recentActivities.length === 0 ? (
+              <p className="text-gray-600" style={{ textAlign }}>{t('noData')}</p>
             ) : (
               <div className="space-y-4">
-                {recentActivities.map((activity) => (
-                  <div
-                    key={activity.id}
-                    className="border rounded-lg p-4 hover:shadow-md transition"
-                  >
-                    <div className="flex justify-between items-start mb-2">
-                      <div className="text-right flex-1">
-                        <h3 className="font-semibold text-gray-900">{activity.type}</h3>
-                        <p className="text-sm text-gray-600">
-                          {new Date(activity.date).toLocaleDateString('ar-SA')}
-                        </p>
+                {recentActivities.slice(0, 5).map((activity) => (
+                  <div key={activity.id} className="border-b pb-4 last:border-b-0">
+                    <div className="flex items-center justify-between">
+                      <div style={{ textAlign }}>
+                        <p className="font-semibold">{activity.location}</p>
+                        <p className="text-sm text-gray-600">{formatDateNumeric(activity.date)}</p>
                       </div>
-                      <div className="text-left">
-                        <p className="font-semibold text-indigo-600">
-                          {activity.amount / 100} {activity.currency}
-                        </p>
-                        <p className="text-sm text-gray-600">{activity.beneficiaries} مستفيد</p>
+                      <div className="text-right">
+                        <p className="font-semibold">${(activity.amount / 100).toFixed(2)}</p>
+                        <p className="text-sm text-gray-600">{activity.beneficiaries} {t('beneficiaries')}</p>
                       </div>
                     </div>
-                    <p className="text-sm text-gray-700 text-right mb-2">📍 {activity.location}</p>
-                    {activity.description && (
-                      <p className="text-sm text-gray-600 text-right">{activity.description}</p>
-                    )}
                   </div>
                 ))}
-
-                <Button
-                  onClick={() => navigate('/activities')}
-                  variant="outline"
-                  className="w-full mt-4"
-                >
-                  {t('viewMore')}
-                </Button>
               </div>
             )}
+            <Button
+              onClick={() => navigate('/activities')}
+              className="w-full mt-4 bg-indigo-600 hover:bg-indigo-700"
+            >
+              {t('viewMore')}
+            </Button>
           </CardContent>
         </Card>
+
+        {/* Action Buttons */}
+        <div className="flex gap-4 mt-8">
+          <Button
+            onClick={() => navigate('/add-activity')}
+            className="flex-1 bg-indigo-600 hover:bg-indigo-700 gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            {t('addNewActivity')}
+          </Button>
+          <Button
+            onClick={() => navigate('/activities')}
+            variant="outline"
+            className="flex-1 gap-2"
+          >
+            <List className="w-4 h-4" />
+            {t('activities')}
+          </Button>
+          <Button
+            onClick={() => navigate('/statistics')}
+            variant="outline"
+            className="flex-1 gap-2"
+          >
+            <TrendingUp className="w-4 h-4" />
+            {t('statistics')}
+          </Button>
+          <Button
+            onClick={() => navigate('/reports')}
+            variant="outline"
+            className="flex-1 gap-2"
+          >
+            <Calendar className="w-4 h-4" />
+            {t('reports')}
+          </Button>
+        </div>
+
+        {/* Language Switcher */}
+        <div className="mt-8 flex justify-center">
+          <LanguageSwitcher />
+        </div>
       </div>
     </div>
   );

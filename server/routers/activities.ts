@@ -1,7 +1,9 @@
 import { z } from 'zod';
+import { eq } from 'drizzle-orm';
 import { protectedProcedure, router } from '../_core/trpc';
-import { createActivity, getActivitiesByUser, getActivityById } from '../db';
+import { createActivity, getActivitiesByUser, getActivityById, getDb } from '../db';
 import { TRPCError } from '@trpc/server';
+import { activities } from '../../drizzle/schema';
 
 const createActivitySchema = z.object({
   type: z.enum(['food', 'water', 'medical', 'education', 'food_packages', 'health_packages', 'other']),
@@ -101,6 +103,49 @@ export const activitiesRouter = router({
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
           message: 'حدث خطأ أثناء جلب النشاط',
+        });
+      }
+    }),
+
+  /**
+   * Delete an activity
+   */
+  delete: protectedProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const activity = await getActivityById(input.id);
+
+        if (!activity) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: 'النشاط غير موجود',
+          });
+        }
+
+        // Verify ownership
+        if (activity.userId !== ctx.user.id) {
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: 'ليس لديك صلاحية لحذف هذا النشاط',
+          });
+        }
+
+        // Delete the activity
+        const db = await getDb();
+        if (!db) throw new Error('Database not available');
+        await db.delete(activities).where(eq(activities.id, input.id));
+
+        return {
+          success: true,
+          message: 'تم حذف النشاط بنجاح',
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        console.error('Error deleting activity:', error);
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: 'حدث خطأ أثناء حذف النشاط',
         });
       }
     }),
