@@ -12,6 +12,7 @@ import EditActivity from "./pages/EditActivity";
 import Activities from "./pages/Activities";
 import Statistics from "./pages/Statistics";
 import Reports from "./pages/Reports";
+import Members from "./pages/Members";
 
 function Router({ sidebarOpen }: { sidebarOpen: boolean }) {
   // make sure to consider if you need authentication for certain routes
@@ -24,6 +25,7 @@ function Router({ sidebarOpen }: { sidebarOpen: boolean }) {
         <Route path="/activities" component={Activities} />
         <Route path="/statistics" component={Statistics} />
         <Route path="/reports" component={Reports} />
+        <Route path="/members" component={Members} />
         <Route path="/404" component={NotFound} />
         {/* Final fallback route */}
         <Route component={NotFound} />

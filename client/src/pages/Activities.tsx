@@ -10,7 +10,7 @@ import { Loader2, Plus, Trash2, Download, FileText, Edit2, Clock, User } from 'l
 import { exportToExcel, exportToPDF } from '@/lib/export';
 import { toast } from 'sonner';
 import { useLanguage } from '@/hooks/useLanguage';
-import { formatDateNumeric, getTextAlign } from '@/lib/dateFormatter';
+import { formatDateEnglishNumeric, getTextAlign } from '@/lib/dateFormatter';
 
 export default function Activities() {
   const [, navigate] = useLocation();
@@ -103,7 +103,7 @@ export default function Activities() {
     try {
       const data = getExportData().map((activity) => ({
         [t('activityType')]: activityTypeLabels[activity.type]?.label || activity.type,
-        [t('date')]: formatDateNumeric(activity.date),
+        [t('date')]: formatDateEnglishNumeric(activity.date),
         [t('location')]: activity.location,
         [t('beneficiaries')]: activity.beneficiaries,
         [t('amount')]: formatAmount(activity.amount),
@@ -120,7 +120,7 @@ export default function Activities() {
     try {
       const data = getExportData().map((activity) => ({
         [t('activityType')]: activityTypeLabels[activity.type]?.label || activity.type,
-        [t('date')]: formatDateNumeric(activity.date),
+        [t('date')]: formatDateEnglishNumeric(activity.date),
         [t('location')]: activity.location,
         [t('beneficiaries')]: activity.beneficiaries,
         [t('amount')]: formatAmount(activity.amount),
@@ -301,7 +301,7 @@ export default function Activities() {
                       <div className="space-y-1 text-sm text-gray-600">
                         <div className="flex items-center gap-3 flex-wrap">
                           <p>
-                            <span className="font-semibold">{t('date')}:</span> {formatDateNumeric(activity.date)}
+                            <span className="font-semibold">{t('date')}:</span> {formatDateEnglishNumeric(activity.date)}
                           </p>
                           {activity.startTime && (
                             <div className="flex items-center gap-1 bg-blue-50 px-2 py-1 rounded">

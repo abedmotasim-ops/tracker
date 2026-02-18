@@ -4,6 +4,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { activitiesRouter } from "./routers/activities";
 import { imagesRouter } from "./routers/images";
+import { usersRouter } from "./routers/users";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -21,6 +22,7 @@ export const appRouter = router({
 
   activities: activitiesRouter,
   images: imagesRouter,
+  users: usersRouter,
 });
 
 export type AppRouter = typeof appRouter;

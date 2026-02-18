@@ -159,6 +159,13 @@ export const translations = {
     month: 'شهر',
     year: 'سنة',
     addedBy: 'أضيف بواسطة',
+    manageTeamMembers: 'إدارة أعضاء الفريق',
+    searchByName: 'ابحث بالاسم',
+    role: 'الدور',
+    admin: 'مسؤول',
+    user: 'مستخدم',
+    joinDate: 'تاريخ الانضمام',
+    lastLogin: 'آخر دخول',
   },
   en: {
     // Navigation
@@ -320,6 +327,13 @@ export const translations = {
     month: 'Month',
     year: 'Year',
     addedBy: 'Added by',
+    manageTeamMembers: 'Manage Team Members',
+    searchByName: 'Search by name',
+    role: 'Role',
+    admin: 'Admin',
+    user: 'User',
+    joinDate: 'Join Date',
+    lastLogin: 'Last Login',
   },
   de: {
     // Navigation
@@ -480,9 +494,16 @@ export const translations = {
     period: 'Zeitraum',
     month: 'Monat',
     year: 'Jahr',
-    addedBy: 'Hinzugefuegt von',
+    addedBy: 'Hinzugefügt von',
+    manageTeamMembers: 'Teammanagement',
+    searchByName: 'Nach Name suchen',
+    role: 'Rolle',
+    admin: 'Admin',
+    user: 'Benutzer',
+    joinDate: 'Beitrittsdatum',
+    lastLogin: 'Letzte Anmeldung',
   },
-};
+};;
 
 export type Language = 'ar' | 'en' | 'de';
 export type TranslationKey = keyof typeof translations.ar;
