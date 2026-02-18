@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
@@ -11,10 +12,10 @@ import Activities from "./pages/Activities";
 import Statistics from "./pages/Statistics";
 import Reports from "./pages/Reports";
 
-function Router() {
+function Router({ sidebarOpen }: { sidebarOpen: boolean }) {
   // make sure to consider if you need authentication for certain routes
   return (
-    <div className="w-full md:pr-64 transition-all duration-300">
+    <div className={`w-full transition-all duration-300 ${sidebarOpen ? 'md:pr-64' : 'md:pr-0'}`}>
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/add-activity" component={AddActivity} />
@@ -35,6 +36,17 @@ function Router() {
 // - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
 
 function App() {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  useEffect(() => {
+    const handleSidebarToggle = () => {
+      setSidebarOpen(prev => !prev);
+    };
+
+    window.addEventListener('sidebar-toggle', handleSidebarToggle);
+    return () => window.removeEventListener('sidebar-toggle', handleSidebarToggle);
+  }, []);
+
   return (
     <ErrorBoundary>
       <ThemeProvider
@@ -43,8 +55,8 @@ function App() {
       >
         <TooltipProvider>
           <Toaster />
-          <Sidebar />
-          <Router />
+          <Sidebar onToggle={() => setSidebarOpen(prev => !prev)} />
+          <Router sidebarOpen={sidebarOpen} />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

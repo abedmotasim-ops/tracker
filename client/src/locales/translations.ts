@@ -73,6 +73,21 @@ export const translations = {
     arabic: 'العربية',
     english: 'English',
     german: 'Deutsch',
+    
+    // Statistics
+    statistics: 'الإحصائيات',
+    totalActivities: 'إجمالي النشاطات',
+    totalBeneficiaries: 'إجمالي المستفيدين',
+    totalAmount: 'إجمالي القيمة',
+    monthlyActivities: 'النشاطات الشهرية',
+    currentMonth: 'الشهر الجاري',
+    statisticsByType: 'الإحصائيات حسب النوع',
+    filters: 'الفلاتر',
+    activityType: 'نوع النشاط',
+    fromDate: 'من التاريخ',
+    toDate: 'إلى التاريخ',
+    displayedActivities: 'عدد النشاطات المعروضة',
+    all: 'الكل',
   },
   en: {
     // Navigation
@@ -148,6 +163,21 @@ export const translations = {
     arabic: 'العربية',
     english: 'English',
     german: 'Deutsch',
+    
+    // Statistics
+    statistics: 'Statistics',
+    totalActivities: 'Total Activities',
+    totalBeneficiaries: 'Total Beneficiaries',
+    totalAmount: 'Total Amount',
+    monthlyActivities: 'Monthly Activities',
+    currentMonth: 'Current Month',
+    statisticsByType: 'Statistics by Type',
+    filters: 'Filters',
+    activityType: 'Activity Type',
+    fromDate: 'From Date',
+    toDate: 'To Date',
+    displayedActivities: 'Displayed Activities',
+    all: 'All'
   },
   de: {
     // Navigation

@@ -49,6 +49,7 @@ export function Sidebar() {
 
   const toggleSidebar = () => {
     setIsOpen(!isOpen);
+    window.dispatchEvent(new Event('sidebar-toggle'));
   };
 
   return (
