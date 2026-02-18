@@ -75,7 +75,6 @@ export const translations = {
     german: 'Deutsch',
     
     // Statistics
-    statistics: 'الإحصائيات',
     totalActivities: 'إجمالي النشاطات',
     totalBeneficiaries: 'إجمالي المستفيدين',
     totalAmount: 'إجمالي القيمة',
@@ -83,11 +82,19 @@ export const translations = {
     currentMonth: 'الشهر الجاري',
     statisticsByType: 'الإحصائيات حسب النوع',
     filters: 'الفلاتر',
-    activityType: 'نوع النشاط',
     fromDate: 'من التاريخ',
     toDate: 'إلى التاريخ',
     displayedActivities: 'عدد النشاطات المعروضة',
     all: 'الكل',
+    
+    // Reports
+    monthlyReports: 'التقارير الشهرية',
+    reportSummary: 'ملخص التقرير',
+    activitiesByType: 'النشاطات حسب النوع',
+    beneficiariesByType: 'المستفيدون حسب النوع',
+    amountByType: 'القيمة حسب النوع',
+    detailsByType: 'التفاصيل حسب النوع',
+    exportReport: 'تصدير التقرير',
   },
   en: {
     // Navigation
@@ -165,7 +172,6 @@ export const translations = {
     german: 'Deutsch',
     
     // Statistics
-    statistics: 'Statistics',
     totalActivities: 'Total Activities',
     totalBeneficiaries: 'Total Beneficiaries',
     totalAmount: 'Total Amount',
@@ -173,11 +179,19 @@ export const translations = {
     currentMonth: 'Current Month',
     statisticsByType: 'Statistics by Type',
     filters: 'Filters',
-    activityType: 'Activity Type',
     fromDate: 'From Date',
     toDate: 'To Date',
     displayedActivities: 'Displayed Activities',
-    all: 'All'
+    all: 'All',
+    
+    // Reports
+    monthlyReports: 'Monthly Reports',
+    reportSummary: 'Report Summary',
+    activitiesByType: 'Activities by Type',
+    beneficiariesByType: 'Beneficiaries by Type',
+    amountByType: 'Amount by Type',
+    detailsByType: 'Details by Type',
+    exportReport: 'Export Report',
   },
   de: {
     // Navigation
@@ -253,6 +267,28 @@ export const translations = {
     arabic: 'العربية',
     english: 'English',
     german: 'Deutsch',
+    
+    // Statistics
+    totalActivities: 'Gesamtaktivitäten',
+    totalBeneficiaries: 'Gesamtbegünstigte',
+    totalAmount: 'Gesamtbetrag',
+    monthlyActivities: 'Monatliche Aktivitäten',
+    currentMonth: 'Aktueller Monat',
+    statisticsByType: 'Statistiken nach Typ',
+    filters: 'Filter',
+    fromDate: 'Vom Datum',
+    toDate: 'Bis zum Datum',
+    displayedActivities: 'Angezeigte Aktivitäten',
+    all: 'Alle',
+    
+    // Reports
+    monthlyReports: 'Monatliche Berichte',
+    reportSummary: 'Berichtszusammenfassung',
+    activitiesByType: 'Aktivitäten nach Typ',
+    beneficiariesByType: 'Begünstigte nach Typ',
+    amountByType: 'Betrag nach Typ',
+    detailsByType: 'Details nach Typ',
+    exportReport: 'Bericht exportieren',
   },
 };
 
