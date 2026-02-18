@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { trpc } from '@/lib/trpc';
-import { Loader2, Plus, Trash2, Download, FileText } from 'lucide-react';
+import { Loader2, Plus, Trash2, Download, FileText, Edit2 } from 'lucide-react';
 import { exportToExcel, exportToPDF } from '@/lib/export';
 import { toast } from 'sonner';
 
@@ -26,6 +26,8 @@ export default function Activities() {
   const [filterType, setFilterType] = useState('all');
   const [filterDateFrom, setFilterDateFrom] = useState('');
   const [filterDateTo, setFilterDateTo] = useState('');
+  const [exportDateFrom, setExportDateFrom] = useState('');
+  const [exportDateTo, setExportDateTo] = useState('');
 
   const { data: activities = [], isLoading } = trpc.activities.list.useQuery();
 
@@ -72,9 +74,26 @@ export default function Activities() {
     return (amount / 100).toLocaleString('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
 
+  const getExportData = () => {
+    return filteredActivities.filter((activity) => {
+      if (exportDateFrom) {
+        const activityDate = new Date(activity.date);
+        const fromDate = new Date(exportDateFrom);
+        if (activityDate < fromDate) return false;
+      }
+      if (exportDateTo) {
+        const activityDate = new Date(activity.date);
+        const toDate = new Date(exportDateTo);
+        toDate.setHours(23, 59, 59, 999);
+        if (activityDate > toDate) return false;
+      }
+      return true;
+    });
+  };
+
   const handleExportExcel = () => {
     try {
-      const dataToExport = filteredActivities.map((activity) => ({
+      const dataToExport = getExportData().map((activity) => ({
         'نوع النشاط': activityTypeLabels[activity.type]?.label || activity.type,
         'التاريخ': formatDate(activity.date),
         'الموقع': activity.location,
@@ -92,7 +111,7 @@ export default function Activities() {
 
   const handleExportPDF = () => {
     try {
-      const dataToExport = filteredActivities.map((activity) => ({
+      const dataToExport = getExportData().map((activity) => ({
         'نوع النشاط': activityTypeLabels[activity.type]?.label || activity.type,
         'التاريخ': formatDate(activity.date),
         'الموقع': activity.location,
@@ -254,9 +273,19 @@ export default function Activities() {
                       </div>
                       <p className="text-sm text-gray-600">{formatDate(activity.date)}</p>
                     </div>
-                    <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-blue-600 hover:text-blue-700"
+                        onClick={() => navigate(`/edit-activity/${activity.id}`)}
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </Button>
+                      <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 pb-4 border-b">
@@ -283,11 +312,30 @@ export default function Activities() {
                   </div>
 
                   {activity.description && (
-                    <div className="text-right">
+                    <div className="text-right mb-4">
                       <p className="text-xs text-gray-500 mb-1">الملاحظات</p>
                       <p className="text-gray-700">{activity.description}</p>
                     </div>
                   )}
+
+                  <div className="flex gap-2 justify-end pt-4 border-t">
+                    <Button
+                      size="sm"
+                      className="bg-blue-600 hover:bg-blue-700 text-white gap-2"
+                      onClick={() => navigate(`/edit-activity/${activity.id}`)}
+                    >
+                      <Edit2 className="w-4 h-4" />
+                      تعديل
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      className="gap-2"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      حذف
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))

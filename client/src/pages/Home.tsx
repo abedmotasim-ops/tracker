@@ -14,7 +14,7 @@ import { getLoginUrl } from '@/const';
 import { useLanguage } from '@/hooks/useLanguage';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { trpc } from '@/lib/trpc';
-import { Calendar, Users, TrendingUp, Plus } from 'lucide-react';
+import { Calendar, Users, TrendingUp, Plus, Camera } from 'lucide-react';
 
 type PeriodType = 'week' | 'two_weeks' | 'month' | 'six_months' | 'year' | 'all';
 
@@ -150,6 +150,14 @@ export default function Home() {
           <div className="flex items-center gap-4">
             <LanguageSwitcher />
             <Button
+              variant="ghost"
+              size="icon"
+              className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+              title="رفع صورة الغلاف"
+            >
+              <Camera className="w-5 h-5" />
+            </Button>
+            <Button
               variant="outline"
               onClick={() => logout()}
               className="text-red-600 hover:text-red-700"
@@ -252,12 +260,6 @@ export default function Home() {
           >
             <Plus className="mr-2 h-4 w-4" />
             {t('addNewActivity')}
-          </Button>
-          <Button
-            variant="outline"
-            className="gap-2"
-          >
-            📸 رفع صورة الغلاف
           </Button>
         </div>
 
