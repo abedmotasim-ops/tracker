@@ -21,6 +21,7 @@ export default function Activities() {
   const [filterDateTo, setFilterDateTo] = useState('');
   const [exportDateFrom, setExportDateFrom] = useState('');
   const [exportDateTo, setExportDateTo] = useState('');
+  const [exportType, setExportType] = useState('all');
 
   const { data: activities = [], isLoading } = trpc.activities.list.useQuery();
   const { data: users = [] } = trpc.auth.me.useQuery();
@@ -78,6 +79,10 @@ export default function Activities() {
 
   const getExportData = () => {
     return filteredActivities.filter((activity) => {
+      if (exportType !== 'all' && activity.type !== exportType) {
+        return false;
+      }
+
       if (exportDateFrom) {
         const activityDate = new Date(activity.date);
         const fromDate = new Date(exportDateFrom);
@@ -234,7 +239,26 @@ export default function Activities() {
 
             <div className="mt-4 border-t pt-4">
               <p className="font-semibold mb-3" style={{ textAlign }}>{t('export')}</p>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div>
+                  <Label style={{ textAlign }}>{t('filterByType')}</Label>
+                  <Select value={exportType} onValueChange={setExportType}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{t('all')}</SelectItem>
+                      <SelectItem value="food">{t('food')}</SelectItem>
+                      <SelectItem value="water">{t('water')}</SelectItem>
+                      <SelectItem value="medical">{t('medical')}</SelectItem>
+                      <SelectItem value="education">{t('education')}</SelectItem>
+                      <SelectItem value="food_packages">{t('foodPackages')}</SelectItem>
+                      <SelectItem value="health_packages">{t('healthPackages')}</SelectItem>
+                      <SelectItem value="other">{t('other')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
                 <div>
                   <Label style={{ textAlign }}>{t('fromDate')}</Label>
                   <Input
