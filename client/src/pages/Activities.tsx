@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { trpc } from '@/lib/trpc';
-import { Loader2, Plus, Trash2, Download, FileText, Edit2 } from 'lucide-react';
+import { Loader2, Plus, Trash2, Download, FileText, Edit2, Clock, User } from 'lucide-react';
 import { exportToExcel, exportToPDF } from '@/lib/export';
 import { toast } from 'sonner';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -23,6 +23,7 @@ export default function Activities() {
   const [exportDateTo, setExportDateTo] = useState('');
 
   const { data: activities = [], isLoading } = trpc.activities.list.useQuery();
+  const { data: users = [] } = trpc.auth.me.useQuery();
 
   const activityTypeLabels: Record<string, { label: string; icon: string }> = {
     food: { label: t('food'), icon: '🍲' },
@@ -298,9 +299,17 @@ export default function Activities() {
                         <h3 className="text-lg font-semibold">{activityTypeLabels[activity.type]?.label}</h3>
                       </div>
                       <div className="space-y-1 text-sm text-gray-600">
-                        <p>
-                          <span className="font-semibold">{t('date')}:</span> {formatDateNumeric(activity.date)}
-                        </p>
+                        <div className="flex items-center gap-3 flex-wrap">
+                          <p>
+                            <span className="font-semibold">{t('date')}:</span> {formatDateNumeric(activity.date)}
+                          </p>
+                          {activity.startTime && (
+                            <div className="flex items-center gap-1 bg-blue-50 px-2 py-1 rounded">
+                              <Clock className="w-4 h-4 text-blue-600" />
+                              <span className="font-semibold text-blue-600">{activity.startTime}</span>
+                            </div>
+                          )}
+                        </div>
                         <p>
                           <span className="font-semibold">{t('location')}:</span> {activity.location}
                         </p>
@@ -313,25 +322,28 @@ export default function Activities() {
                       </div>
                     </div>
 
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => navigate(`/edit-activity/${activity.id}`)}
-                        className="gap-2"
-                      >
-                        <Edit2 className="w-4 h-4" />
-                        {t('edit')}
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => handleDelete(activity.id)}
-                        className="gap-2"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                        {t('delete')}
-                      </Button>
+                    <div className="flex flex-col gap-2 items-start md:items-end">
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => navigate(`/edit-activity/${activity.id}`)}
+                          className="gap-2"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                          {t('edit')}
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => handleDelete(activity.id)}
+                          className="gap-2"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          {t('delete')}
+                        </Button>
+                      </div>
+
                     </div>
                   </div>
                 </CardContent>

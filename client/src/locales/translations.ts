@@ -158,6 +158,7 @@ export const translations = {
     period: 'الفترة',
     month: 'شهر',
     year: 'سنة',
+    addedBy: 'أضيف بواسطة',
   },
   en: {
     // Navigation
@@ -318,6 +319,7 @@ export const translations = {
     period: 'Period',
     month: 'Month',
     year: 'Year',
+    addedBy: 'Added by',
   },
   de: {
     // Navigation
@@ -478,6 +480,7 @@ export const translations = {
     period: 'Zeitraum',
     month: 'Monat',
     year: 'Jahr',
+    addedBy: 'Hinzugefuegt von',
   },
 };
 
