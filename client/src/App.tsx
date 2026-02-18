@@ -4,6 +4,7 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { Sidebar } from "./components/Sidebar";
 import Home from "./pages/Home";
 import AddActivity from "./pages/AddActivity";
 import Activities from "./pages/Activities";
@@ -15,7 +16,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/activities/new" component={AddActivity} />
+      <Route path="/add-activity" component={AddActivity} />
       <Route path="/activities" component={Activities} />
       <Route path="/statistics" component={Statistics} />
       <Route path="/reports" component={Reports} />
@@ -40,6 +41,7 @@ function App() {
       >
         <TooltipProvider>
           <Toaster />
+          <Sidebar />
           <Router />
         </TooltipProvider>
       </ThemeProvider>

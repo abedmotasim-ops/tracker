@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useLocation } from 'wouter';
 import { useAuth } from '@/_core/hooks/useAuth';
 import { getLoginUrl } from '@/const';
@@ -9,11 +16,15 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { trpc } from '@/lib/trpc';
 import { Calendar, Users, TrendingUp, Plus } from 'lucide-react';
 
+type PeriodType = 'week' | 'two_weeks' | 'month' | 'six_months' | 'year' | 'all';
+
 export default function Home() {
   const { user, loading, isAuthenticated, logout } = useAuth();
   const [, navigate] = useLocation();
   const { t, isArabic } = useLanguage();
   const [recentActivities, setRecentActivities] = useState<any[]>([]);
+  const [beneficiariesPeriod, setBeneficiariesPeriod] = useState<PeriodType>('month');
+  const [amountPeriod, setAmountPeriod] = useState<PeriodType>('month');
 
   const { data: activitiesData, isLoading: activitiesLoading } = trpc.activities.list.useQuery(
     undefined,
@@ -29,6 +40,43 @@ export default function Home() {
       setRecentActivities(activitiesData);
     }
   }, [activitiesData]);
+
+  const calculatePeriodStats = (period: PeriodType) => {
+    if (!activitiesData) return { beneficiaries: 0, amount: 0 };
+
+    const now = new Date();
+    let startDate = new Date();
+
+    switch (period) {
+      case 'week':
+        startDate.setDate(now.getDate() - 7);
+        break;
+      case 'two_weeks':
+        startDate.setDate(now.getDate() - 14);
+        break;
+      case 'month':
+        startDate.setMonth(now.getMonth() - 1);
+        break;
+      case 'six_months':
+        startDate.setMonth(now.getMonth() - 6);
+        break;
+      case 'year':
+        startDate.setFullYear(now.getFullYear() - 1);
+        break;
+      case 'all':
+        startDate = new Date(0);
+        break;
+    }
+
+    const filtered = activitiesData.filter((a) => new Date(a.date) >= startDate);
+    return {
+      beneficiaries: filtered.reduce((sum, a) => sum + a.beneficiaries, 0),
+      amount: filtered.reduce((sum, a) => sum + a.amount, 0),
+    };
+  };
+
+  const beneficiariesStats = calculatePeriodStats(beneficiariesPeriod);
+  const amountStats = calculatePeriodStats(amountPeriod);
 
   if (loading) {
     return (
@@ -120,24 +168,54 @@ export default function Home() {
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-right">إجمالي المستفيدين</CardTitle>
-              <Users className="h-4 w-4 text-green-600" />
+            <CardHeader className="pb-2">
+              <div className="flex justify-between items-start mb-2">
+                <Users className="h-4 w-4 text-green-600" />
+                <CardTitle className="text-sm font-medium text-right">إجمالي المستفيدين</CardTitle>
+              </div>
+              <Select value={beneficiariesPeriod} onValueChange={(value: any) => setBeneficiariesPeriod(value)}>
+                <SelectTrigger className="h-8 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="week">أسبوع</SelectItem>
+                  <SelectItem value="two_weeks">أسبوعين</SelectItem>
+                  <SelectItem value="month">شهر</SelectItem>
+                  <SelectItem value="six_months">6 شهور</SelectItem>
+                  <SelectItem value="year">سنة</SelectItem>
+                  <SelectItem value="all">كامل الفترة</SelectItem>
+                </SelectContent>
+              </Select>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-right">{statsData?.totalBeneficiaries || 0}</div>
+              <div className="text-2xl font-bold text-right">{beneficiariesStats.beneficiaries}</div>
               <p className="text-xs text-gray-500 text-right">المستفيدون من النشاطات</p>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-right">القيمة الإجمالية</CardTitle>
-              <Calendar className="h-4 w-4 text-purple-600" />
+            <CardHeader className="pb-2">
+              <div className="flex justify-between items-start mb-2">
+                <Calendar className="h-4 w-4 text-purple-600" />
+                <CardTitle className="text-sm font-medium text-right">القيمة الإجمالية</CardTitle>
+              </div>
+              <Select value={amountPeriod} onValueChange={(value: any) => setAmountPeriod(value)}>
+                <SelectTrigger className="h-8 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="week">أسبوع</SelectItem>
+                  <SelectItem value="two_weeks">أسبوعين</SelectItem>
+                  <SelectItem value="month">شهر</SelectItem>
+                  <SelectItem value="six_months">6 شهور</SelectItem>
+                  <SelectItem value="year">سنة</SelectItem>
+                  <SelectItem value="all">كامل الفترة</SelectItem>
+                </SelectContent>
+              </Select>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-right">
-                {(statsData?.totalAmount || 0) / 100} USD
+                {(amountStats.amount / 100).toLocaleString('ar-SA')} USD
               </div>
               <p className="text-xs text-gray-500 text-right">القيمة المالية للنشاطات</p>
             </CardContent>

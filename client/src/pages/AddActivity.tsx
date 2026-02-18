@@ -117,12 +117,16 @@ export default function AddActivity() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="mb-8">
-          <button
-            onClick={() => navigate('/activities')}
-            className="text-indigo-600 hover:text-indigo-700 mb-4 flex items-center gap-2"
-          >
-            ← العودة
-          </button>
+          <div className="flex justify-between items-start mb-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => navigate('/')}
+              className="text-indigo-600 hover:text-indigo-700"
+            >
+              ← العودة للرئيسية
+            </Button>
+          </div>
           <h1 className="text-3xl font-bold text-gray-900 text-right">إضافة نشاط جديد</h1>
           <p className="text-gray-600 mt-2 text-right">سجل نشاطاً جديداً في المؤسسة</p>
         </div>
