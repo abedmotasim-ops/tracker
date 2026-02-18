@@ -222,7 +222,8 @@ export default function Activities() {
                     value={filterDateFrom}
                     onChange={(e) => setFilterDateFrom(e.target.value)}
                     style={{ textAlign }}
-                    className="border-0 p-0 focus:ring-0"
+                    className="border-0 p-0 focus:ring-0 ltr-input"
+                    lang="en"
                   />
                   {filterDateFrom && (
                     <span className="text-sm text-gray-600 flex-shrink-0">
@@ -241,7 +242,8 @@ export default function Activities() {
                     value={filterDateTo}
                     onChange={(e) => setFilterDateTo(e.target.value)}
                     style={{ textAlign }}
-                    className="border-0 p-0 focus:ring-0"
+                    className="border-0 p-0 focus:ring-0 ltr-input"
+                    lang="en"
                   />
                   {filterDateTo && (
                     <span className="text-sm text-gray-600 flex-shrink-0">

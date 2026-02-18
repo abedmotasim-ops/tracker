@@ -10,6 +10,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { trpc } from '@/lib/trpc';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
+import { useLanguage } from '@/hooks/useLanguage';
+import { formatNumberEnglish } from '@/lib/dateFormatter';
 
 const activityTypes = [
   { value: 'food', label: 'طعام', icon: '🍲' },
@@ -34,6 +36,7 @@ export default function EditActivity() {
   const [, navigate] = useLocation();
   const { id } = useParams();
   const activityId = parseInt(id as string);
+  const { t, language } = useLanguage();
 
   const [formData, setFormData] = useState({
     type: 'food',
@@ -232,6 +235,8 @@ export default function EditActivity() {
                   type="date"
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                  className="ltr-input"
+                  lang="en"
                 />
               </div>
 
@@ -246,6 +251,8 @@ export default function EditActivity() {
                     type="time"
                     value={formData.startTime}
                     onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+                    className="ltr-input"
+                    lang="en"
                   />
                 </div>
                 <div>
@@ -257,6 +264,8 @@ export default function EditActivity() {
                     type="time"
                     value={formData.endTime}
                     onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                    className="ltr-input"
+                    lang="en"
                   />
                 </div>
               </div>
@@ -288,6 +297,8 @@ export default function EditActivity() {
                     placeholder="0"
                     value={formData.beneficiaries}
                     onChange={(e) => setFormData({ ...formData, beneficiaries: e.target.value })}
+                    className="ltr-input"
+                    lang="en"
                   />
                 </div>
                 <div>
@@ -300,6 +311,8 @@ export default function EditActivity() {
                     placeholder="0"
                     value={formData.amount}
                     onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+                    className="ltr-input"
+                    lang="en"
                   />
                 </div>
               </div>

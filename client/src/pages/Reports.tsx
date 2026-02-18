@@ -238,7 +238,8 @@ export default function Reports() {
                     type="date"
                     value={fromDate}
                     onChange={(e) => setFromDate(e.target.value)}
-                    className="border-0 p-0 focus:ring-0 text-right"
+                    className="border-0 p-0 focus:ring-0 text-right ltr-input"
+                    lang="en"
                   />
                   {fromDate && (
                     <span className="text-sm text-gray-600 flex-shrink-0">
@@ -256,7 +257,8 @@ export default function Reports() {
                     type="date"
                     value={toDate}
                     onChange={(e) => setToDate(e.target.value)}
-                    className="border-0 p-0 focus:ring-0 text-right"
+                    className="border-0 p-0 focus:ring-0 text-right ltr-input"
+                    lang="en"
                   />
                   {toDate && (
                     <span className="text-sm text-gray-600 flex-shrink-0">

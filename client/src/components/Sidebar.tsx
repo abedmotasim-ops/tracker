@@ -57,7 +57,7 @@ export function Sidebar() {
       {/* Desktop Toggle Button */}
       <button
         onClick={toggleSidebar}
-        className="hidden md:fixed md:block top-4 right-4 z-40 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg p-2 shadow-lg transition-all"
+        className="hidden md:fixed md:block top-4 right-4 z-40 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg p-2 shadow-lg transition-all pr-12"
         title={isOpen ? 'طي الشريط الجانبي' : 'فرد الشريط الجانبي'}
       >
         {isOpen ? <ChevronLeft className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
@@ -73,7 +73,7 @@ export function Sidebar() {
 
       {/* Desktop Sidebar */}
       <div
-        className={`hidden md:fixed md:block right-0 top-0 h-screen bg-white shadow-lg transition-all duration-300 z-30 ${
+        className={`hidden md:fixed md:block right-0 top-0 h-screen bg-white shadow-lg transition-all duration-300 z-20 ${
           isOpen ? 'w-64' : 'w-0'
         } overflow-hidden`}
       >
