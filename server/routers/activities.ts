@@ -108,6 +108,77 @@ export const activitiesRouter = router({
     }),
 
   /**
+   * Update an activity
+   */
+  update: protectedProcedure
+    .input(z.object({
+      id: z.number(),
+      type: z.enum(['food', 'water', 'medical', 'education', 'food_packages', 'health_packages', 'other']),
+      date: z.date(),
+      location: z.string().min(1, 'الموقع مطلوب'),
+      locationCoordinates: z.string().optional(),
+      beneficiaries: z.number().int().min(0),
+      amount: z.number().int().min(0),
+      currency: z.string().default('USD'),
+      description: z.string().optional(),
+      quantity: z.string().optional(),
+      startTime: z.string().optional(),
+      endTime: z.string().optional(),
+      teamMembers: z.array(z.string()).optional(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const activity = await getActivityById(input.id);
+
+        if (!activity) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: 'النشاط غير موجود',
+          });
+        }
+
+        // Verify ownership
+        if (activity.userId !== ctx.user.id) {
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: 'ليس لديك صلاحية لتعديل هذا النشاط',
+          });
+        }
+
+        const db = await getDb();
+        if (!db) throw new Error('Database not available');
+
+        await db.update(activities).set({
+          type: input.type,
+          date: input.date,
+          location: input.location,
+          locationCoordinates: input.locationCoordinates,
+          beneficiaries: input.beneficiaries,
+          amount: input.amount,
+          currency: input.currency,
+          description: input.description,
+          quantity: input.quantity,
+          startTime: input.startTime,
+          endTime: input.endTime,
+          teamMembers: input.teamMembers ? JSON.stringify(input.teamMembers) : null,
+          updatedAt: new Date(),
+        }).where(eq(activities.id, input.id));
+
+        return {
+          success: true,
+          message: 'تم تحديث النشاط بنجاح',
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        console.error('Error updating activity:', error);
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: 'حدث خطأ أثناء تحديث النشاط',
+        });
+      }
+    }),
+
+  /**
    * Delete an activity
    */
   delete: protectedProcedure

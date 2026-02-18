@@ -8,6 +8,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { Sidebar } from "./components/Sidebar";
 import Home from "./pages/Home";
 import AddActivity from "./pages/AddActivity";
+import EditActivity from "./pages/EditActivity";
 import Activities from "./pages/Activities";
 import Statistics from "./pages/Statistics";
 import Reports from "./pages/Reports";
@@ -19,6 +20,7 @@ function Router({ sidebarOpen }: { sidebarOpen: boolean }) {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/add-activity" component={AddActivity} />
+        <Route path="/edit-activity/:id" component={EditActivity} />
         <Route path="/activities" component={Activities} />
         <Route path="/statistics" component={Statistics} />
         <Route path="/reports" component={Reports} />
