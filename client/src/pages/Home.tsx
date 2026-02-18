@@ -14,7 +14,7 @@ import { getLoginUrl } from '@/const';
 import { useLanguage } from '@/hooks/useLanguage';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { trpc } from '@/lib/trpc';
-import { Calendar, Users, TrendingUp, Plus, Camera } from 'lucide-react';
+import { Calendar, Users, TrendingUp, Plus, Camera, List } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRef } from 'react';
 
@@ -237,11 +237,29 @@ export default function Home() {
       )}
 
       <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Activities Count Card */}
+        <Card className="md:col-span-1 cursor-pointer hover:shadow-lg transition" onClick={() => navigate('/activities')}>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-right">إجمالي النشاطات</CardTitle>
+            <List className="h-4 w-4 text-indigo-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-right">
+              {activitiesData?.filter((a: any) => {
+                const actDate = new Date(a.date);
+                const now = new Date();
+                return actDate.getMonth() === now.getMonth() && actDate.getFullYear() === now.getFullYear();
+              }).length || 0}
+            </div>
+            <p className="text-xs text-gray-500 text-right mt-1">انقر لعرض جميع النشاطات</p>
+          </CardContent>
+        </Card>
+
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-right">إجمالي النشاطات</CardTitle>
+              <CardTitle className="text-sm font-medium text-right">النشاطات الشهرية</CardTitle>
               <TrendingUp className="h-4 w-4 text-blue-600" />
             </CardHeader>
             <CardContent>

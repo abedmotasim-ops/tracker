@@ -14,16 +14,18 @@ import Reports from "./pages/Reports";
 function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/add-activity" component={AddActivity} />
-      <Route path="/activities" component={Activities} />
-      <Route path="/statistics" component={Statistics} />
-      <Route path="/reports" component={Reports} />
-      <Route path="/404" component={NotFound} />
-      {/* Final fallback route */}
-      <Route component={NotFound} />
-    </Switch>
+    <div className="w-full md:pr-64 transition-all duration-300">
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/add-activity" component={AddActivity} />
+        <Route path="/activities" component={Activities} />
+        <Route path="/statistics" component={Statistics} />
+        <Route path="/reports" component={Reports} />
+        <Route path="/404" component={NotFound} />
+        {/* Final fallback route */}
+        <Route component={NotFound} />
+      </Switch>
+    </div>
   );
 }
 

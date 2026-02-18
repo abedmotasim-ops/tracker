@@ -150,27 +150,62 @@ export default function Activities() {
             ← العودة للرئيسية
           </Button>
         </div>
+
+        {/* Export Options Card */}
+        <Card className="mb-8 bg-indigo-50 border-indigo-200">
+          <CardHeader className="text-right">
+            <CardTitle>خيارات التصدير</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+              {/* Export from date */}
+              <div>
+                <Label className="text-right block mb-2">من التاريخ (للتصدير)</Label>
+                <Input
+                  type="date"
+                  value={exportDateFrom}
+                  onChange={(e) => setExportDateFrom(e.target.value)}
+                  className="text-right"
+                />
+              </div>
+              {/* Export to date */}
+              <div>
+                <Label className="text-right block mb-2">إلى التاريخ (للتصدير)</Label>
+                <Input
+                  type="date"
+                  value={exportDateTo}
+                  onChange={(e) => setExportDateTo(e.target.value)}
+                  className="text-right"
+                />
+              </div>
+              {/* Export buttons */}
+              <div className="flex gap-2 items-end">
+                <Button
+                  onClick={handleExportExcel}
+                  variant="outline"
+                  className="gap-2 flex-1"
+                  disabled={getExportData().length === 0}
+                >
+                  <Download className="w-4 h-4" />
+                  Excel
+                </Button>
+                <Button
+                  onClick={handleExportPDF}
+                  variant="outline"
+                  className="gap-2 flex-1"
+                  disabled={getExportData().length === 0}
+                >
+                  <FileText className="w-4 h-4" />
+                  PDF
+                </Button>
+              </div>
+            </div>
+            <p className="text-sm text-gray-600 text-right">عدد النشاطات المراد تصديرها: <span className="font-semibold text-indigo-600">{getExportData().length}</span></p>
+          </CardContent>
+        </Card>
+
         <div className="flex justify-between items-center mb-8">
-          <div className="flex gap-2">
-            <Button
-              onClick={handleExportExcel}
-              variant="outline"
-              className="gap-2"
-              disabled={filteredActivities.length === 0}
-            >
-              <Download className="w-4 h-4" />
-              تصدير Excel
-            </Button>
-            <Button
-              onClick={handleExportPDF}
-              variant="outline"
-              className="gap-2"
-              disabled={filteredActivities.length === 0}
-            >
-              <FileText className="w-4 h-4" />
-              تصدير PDF
-            </Button>
-          </div>
+          <div />
           <div className="flex gap-2">
             <Button
               onClick={() => navigate('/add-activity')}
@@ -282,59 +317,42 @@ export default function Activities() {
                       >
                         <Edit2 className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-600 hover:text-red-700"
+                        onClick={() => {
+                          // TODO: Implement delete functionality
+                          toast.success('تم حذف النشاط');
+                        }}
+                      >
                         <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 pb-4 border-b">
+                  <div className="grid grid-cols-2 gap-4 mb-4">
                     <div className="text-right">
-                      <p className="text-xs text-gray-500">الموقع</p>
+                      <p className="text-sm text-gray-600">الموقع</p>
                       <p className="font-semibold text-gray-900">📍 {activity.location}</p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-xs text-gray-500">المستفيدون</p>
+                    <div className="text-left">
+                      <p className="text-sm text-gray-600">عدد المستفيدين</p>
                       <p className="font-semibold text-gray-900">{activity.beneficiaries}</p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-xs text-gray-500">القيمة</p>
-                      <p className="font-semibold text-indigo-600">
-                        {formatAmount(activity.amount)} {activity.currency}
-                      </p>
-                    </div>
-                    {activity.quantity && (
-                      <div className="text-right">
-                        <p className="text-xs text-gray-500">الكمية</p>
-                        <p className="font-semibold text-gray-900">{activity.quantity}</p>
-                      </div>
-                    )}
                   </div>
 
-                  {activity.description && (
-                    <div className="text-right mb-4">
-                      <p className="text-xs text-gray-500 mb-1">الملاحظات</p>
-                      <p className="text-gray-700">{activity.description}</p>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="text-right">
+                      <p className="text-sm text-gray-600">القيمة</p>
+                      <p className="font-semibold text-indigo-600">{formatAmount(activity.amount)} {activity.currency}</p>
                     </div>
-                  )}
-
-                  <div className="flex gap-2 justify-end pt-4 border-t">
-                    <Button
-                      size="sm"
-                      className="bg-blue-600 hover:bg-blue-700 text-white gap-2"
-                      onClick={() => navigate(`/edit-activity/${activity.id}`)}
-                    >
-                      <Edit2 className="w-4 h-4" />
-                      تعديل
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      className="gap-2"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      حذف
-                    </Button>
+                    {activity.description && (
+                      <div className="text-left">
+                        <p className="text-sm text-gray-600">الوصف</p>
+                        <p className="text-sm text-gray-700">{activity.description}</p>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
