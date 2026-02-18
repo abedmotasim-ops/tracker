@@ -64,7 +64,7 @@ export default function Reports() {
     const monthDate = new Date(parseInt(year), parseInt(month) - 1);
 
     const report = {
-      month: monthDate.toLocaleDateString('ar-SA', { year: 'numeric', month: 'long' }),
+      month: monthDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long' }),
       totalActivities: filteredReport.length,
       totalBeneficiaries: filteredReport.reduce((sum, a) => sum + a.beneficiaries, 0),
       totalAmount: filteredReport.reduce((sum, a) => sum + a.amount, 0),
@@ -124,7 +124,7 @@ export default function Reports() {
       const date = new Date();
       date.setMonth(date.getMonth() - i);
       const value = date.toISOString().slice(0, 7);
-      const label = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+      const label = `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`; // DD/MM/YYYY format
       options.push({ value, label });
     }
     return options;

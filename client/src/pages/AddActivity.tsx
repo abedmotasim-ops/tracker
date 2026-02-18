@@ -190,8 +190,9 @@ export default function AddActivity() {
                     type="date"
                     value={formData.date}
                     onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                    className="text-right ltr-input"
+                    className="ltr-input"
                     lang="en"
+                    dir="ltr"
                   />
                 </div>
                 <div>
@@ -236,8 +237,9 @@ export default function AddActivity() {
                     placeholder="0"
                     value={formData.beneficiaries}
                     onChange={(e) => setFormData({ ...formData, beneficiaries: e.target.value })}
-                    className="text-right ltr-input"
+                    className="ltr-input"
                     lang="en"
+                    dir="ltr"
                   />
                 </div>
                 <div>
@@ -264,8 +266,9 @@ export default function AddActivity() {
                       placeholder="0.00"
                       value={formData.amount}
                       onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-                      className="text-right flex-1 ltr-input"
+                      className="flex-1 ltr-input"
                       lang="en"
+                      dir="ltr"
                     />
                   </div>
                 </div>
@@ -296,8 +299,9 @@ export default function AddActivity() {
                     type="time"
                     value={formData.startTime}
                     onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-                    className="text-right ltr-input"
+                    className="ltr-input"
                     lang="en"
+                    dir="ltr"
                   />
                 </div>
                 <div>
@@ -309,8 +313,9 @@ export default function AddActivity() {
                     type="time"
                     value={formData.endTime}
                     onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-                    className="text-right ltr-input"
+                    className="ltr-input"
                     lang="en"
+                    dir="ltr"
                   />
                 </div>
               </div>

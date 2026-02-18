@@ -93,29 +93,39 @@ export default function Home() {
 
     switch (period) {
       case 'week':
-        startDate.setDate(now.getDate() - 7);
+        startDate.setDate(now.getDate() - 6);
         break;
       case 'two_weeks':
-        startDate.setDate(now.getDate() - 14);
+        startDate.setDate(now.getDate() - 13);
         break;
       case 'month':
-        startDate.setMonth(now.getMonth() - 1);
+        startDate.setDate(1);
         break;
       case 'six_months':
-        startDate.setMonth(now.getMonth() - 6);
+        startDate.setMonth(now.getMonth() - 5);
+        startDate.setDate(1);
         break;
       case 'year':
-        startDate.setFullYear(now.getFullYear() - 1);
+        startDate.setMonth(0);
+        startDate.setDate(1);
         break;
       case 'all':
         startDate = new Date(0);
         break;
     }
 
-    const filtered = activitiesData.filter((a) => new Date(a.date) >= startDate);
+    startDate.setHours(0, 0, 0, 0);
+    now.setHours(0, 0, 0, 0);
+    
+    const filtered = activitiesData.filter((a) => {
+      const activityDate = new Date(a.date);
+      activityDate.setHours(0, 0, 0, 0);
+      return activityDate >= startDate && activityDate <= now;
+    });
+    
     return {
-      beneficiaries: filtered.reduce((sum, a) => sum + a.beneficiaries, 0),
-      amount: filtered.reduce((sum, a) => sum + a.amount, 0),
+      beneficiaries: filtered.reduce((sum, a) => sum + (a.beneficiaries || 0), 0),
+      amount: filtered.reduce((sum, a) => sum + (a.amount || 0), 0),
     };
   };
 

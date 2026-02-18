@@ -6,6 +6,7 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { Sidebar } from "./components/Sidebar";
+import ScrollToTop from "./components/ScrollToTop";
 import Home from "./pages/Home";
 import AddActivity from "./pages/AddActivity";
 import EditActivity from "./pages/EditActivity";
@@ -61,6 +62,7 @@ function App() {
           <Toaster />
           <Sidebar onToggle={() => setSidebarOpen(prev => !prev)} />
           <Router sidebarOpen={sidebarOpen} />
+          <ScrollToTop />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
