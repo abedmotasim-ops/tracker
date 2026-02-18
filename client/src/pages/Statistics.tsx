@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { trpc } from '@/lib/trpc';
 import { Loader2, Calendar } from 'lucide-react';
 import { useLanguage } from '@/hooks/useLanguage';
-import { formatDateEnglishNumeric, getTextAlign } from '@/lib/dateFormatter';
+import { formatDateEnglishNumeric, getTextAlign, formatNumberEnglish } from '@/lib/dateFormatter';
 
 const activityTypeLabels: Record<string, { label: string; icon: string; color: string }> = {
   food: { label: 'طعام', icon: '🍲', color: 'bg-orange-100 text-orange-700' },
@@ -187,7 +187,7 @@ export default function Statistics() {
             <CardContent className="p-6">
               <div className="text-center">
                 <p className="text-gray-600 text-sm mb-2">إجمالي النشاطات</p>
-                <p className="text-4xl font-bold text-indigo-600">{stats.totalActivities}</p>
+                <p className="text-4xl font-bold text-indigo-600">{formatNumberEnglish(stats.totalActivities)}</p>
               </div>
             </CardContent>
           </Card>
@@ -196,7 +196,7 @@ export default function Statistics() {
             <CardContent className="p-6">
               <div className="text-center">
                 <p className="text-gray-600 text-sm mb-2">إجمالي المستفيدين</p>
-                <p className="text-4xl font-bold text-green-600">{stats.totalBeneficiaries.toLocaleString('ar-SA')}</p>
+                <p className="text-4xl font-bold text-green-600">{formatNumberEnglish(stats.totalBeneficiaries)}</p>
               </div>
             </CardContent>
           </Card>
@@ -232,11 +232,11 @@ export default function Statistics() {
                       </div>
                       <div className="text-right md:text-left">
                         <p className="text-sm opacity-75">عدد النشاطات</p>
-                        <p className="text-2xl font-bold">{data.count}</p>
+                        <p className="text-2xl font-bold">{formatNumberEnglish(data.count)}</p>
                       </div>
                       <div className="text-right md:text-left">
                         <p className="text-sm opacity-75">عدد المستفيدين</p>
-                        <p className="text-2xl font-bold">{data.beneficiaries.toLocaleString('ar-SA')}</p>
+                        <p className="text-2xl font-bold">{formatNumberEnglish(data.beneficiaries)}</p>
                       </div>
                       <div className="text-right md:text-left">
                         <p className="text-sm opacity-75">إجمالي القيمة</p>

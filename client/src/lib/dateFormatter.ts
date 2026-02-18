@@ -156,3 +156,30 @@ export function formatDateEnglishNumeric(date: Date | string): string {
   
   return `${day}/${month}/${year}`;
 }
+
+
+/**
+ * تحويل الأرقام إلى الإنجليزية (بغض النظر عن اللغة المختارة)
+ * @param number - الرقم المراد تحويله
+ * @returns الرقم بصيغة إنجليزية
+ */
+export function formatNumberEnglish(number: number): string {
+  return new Intl.NumberFormat('en-US').format(number);
+}
+
+/**
+ * تحويل أي نص يحتوي على أرقام عربية إلى إنجليزية
+ * @param text - النص المراد تحويله
+ * @returns النص مع أرقام إنجليزية
+ */
+export function convertArabicNumbersToEnglish(text: string): string {
+  const arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  const englishNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  
+  let result = text;
+  arabicNumbers.forEach((arabic, index) => {
+    result = result.replace(new RegExp(arabic, 'g'), englishNumbers[index]);
+  });
+  
+  return result;
+}

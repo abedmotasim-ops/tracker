@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Input } from '@/components/ui/input';
 import { trpc } from '@/lib/trpc';
 import { Loader2, Download, BarChart3, Calendar } from 'lucide-react';
-import { formatDateEnglishNumeric } from '@/lib/dateFormatter';
+import { formatDateEnglishNumeric, formatNumberEnglish } from '@/lib/dateFormatter';
 import { BarChart, Bar, PieChart, Pie, Cell, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { exportToExcel, exportToPDF } from '@/lib/export';
 import { toast } from 'sonner';
@@ -293,7 +293,7 @@ export default function Reports() {
             <CardContent className="p-6">
               <div className="text-center">
                 <p className="text-gray-600 text-sm mb-2">إجمالي النشاطات</p>
-                <p className="text-4xl font-bold text-indigo-600">{monthlyReport.totalActivities}</p>
+                <p className="text-4xl font-bold text-indigo-600">{formatNumberEnglish(monthlyReport.totalActivities)}</p>
               </div>
             </CardContent>
           </Card>
@@ -303,7 +303,7 @@ export default function Reports() {
               <div className="text-center">
                 <p className="text-gray-600 text-sm mb-2">إجمالي المستفيدين</p>
                 <p className="text-4xl font-bold text-green-600">
-                  {monthlyReport.totalBeneficiaries.toLocaleString('ar-SA')}
+                  {formatNumberEnglish(monthlyReport.totalBeneficiaries)}
                 </p>
               </div>
             </CardContent>
@@ -322,7 +322,7 @@ export default function Reports() {
             <CardContent className="p-6">
               <div className="text-center">
                 <p className="text-gray-600 text-sm mb-2">النشاطات المعروضة</p>
-                <p className="text-4xl font-bold text-purple-600">{filteredReport.length}</p>
+                <p className="text-4xl font-bold text-purple-600">{formatNumberEnglish(filteredReport.length)}</p>
               </div>
             </CardContent>
           </Card>

@@ -16,7 +16,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { trpc } from '@/lib/trpc';
 import { Calendar, Users, TrendingUp, Plus, Camera, List } from 'lucide-react';
 import { toast } from 'sonner';
-import { formatDateNumeric, getTextAlign, getTextDirection } from '@/lib/dateFormatter';
+import { formatDateNumeric, getTextAlign, getTextDirection, formatNumberEnglish } from '@/lib/dateFormatter';
 
 type PeriodType = 'week' | 'two_weeks' | 'month' | 'six_months' | 'year' | 'all';
 
@@ -265,7 +265,7 @@ export default function Home() {
               <TrendingUp className="h-4 w-4 text-blue-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold" style={{ textAlign }}>{statsData?.totalActivities || 0}</div>
+              <div className="text-2xl font-bold" style={{ textAlign }}>{formatNumberEnglish(statsData?.totalActivities || 0)}</div>
               <p className="text-xs text-gray-500 mt-1" style={{ textAlign }}>{t('currentMonth')}</p>
             </CardContent>
           </Card>
@@ -276,7 +276,7 @@ export default function Home() {
               <Calendar className="h-4 w-4 text-orange-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold" style={{ textAlign }}>{getCurrentMonthActivities()}</div>
+              <div className="text-2xl font-bold" style={{ textAlign }}>{formatNumberEnglish(getCurrentMonthActivities())}</div>
               <p className="text-xs text-gray-500 mt-1" style={{ textAlign }}>{t('currentMonth')}</p>
             </CardContent>
           </Card>
@@ -288,7 +288,7 @@ export default function Home() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold" style={{ textAlign }}>
-                {beneficiariesStats.beneficiaries.toLocaleString(language === 'ar' ? 'ar-SA' : language === 'en' ? 'en-US' : 'de-DE')}
+                {formatNumberEnglish(beneficiariesStats.beneficiaries)}
               </div>
               <div className="mt-2">
                 <label className="text-xs text-gray-600" style={{ textAlign }}>{t('period')}:</label>
@@ -316,10 +316,7 @@ export default function Home() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold" style={{ textAlign }}>
-                ${(amountStats.amount / 100).toLocaleString(language === 'ar' ? 'ar-SA' : language === 'en' ? 'en-US' : 'de-DE', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
+                ${formatNumberEnglish(Math.round((amountStats.amount / 100) * 100) / 100)}
               </div>
               <div className="mt-2">
                 <label className="text-xs text-gray-600" style={{ textAlign }}>{t('period')}:</label>
