@@ -1,0 +1,149 @@
+import { z } from 'zod';
+import { protectedProcedure, router } from '../_core/trpc';
+import { createActivity, getActivitiesByUser, getActivityById } from '../db';
+import { TRPCError } from '@trpc/server';
+
+const createActivitySchema = z.object({
+  type: z.enum(['food', 'water', 'medical', 'education']),
+  date: z.date(),
+  location: z.string().min(1, 'الموقع مطلوب'),
+  beneficiaries: z.number().int().min(0),
+  amount: z.number().int().min(0),
+  currency: z.string().default('USD'),
+  description: z.string().optional(),
+});
+
+export const activitiesRouter = router({
+  /**
+   * Create a new activity
+   */
+  create: protectedProcedure
+    .input(createActivitySchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const result = await createActivity(ctx.user.id, {
+          type: input.type,
+          date: input.date,
+          location: input.location,
+          beneficiaries: input.beneficiaries,
+          amount: input.amount,
+          currency: input.currency,
+          description: input.description,
+        });
+
+        return {
+          success: true,
+          message: 'تم إضافة النشاط بنجاح',
+        };
+      } catch (error) {
+        console.error('Error creating activity:', error);
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: 'حدث خطأ أثناء إضافة النشاط',
+        });
+      }
+    }),
+
+  /**
+   * Get all activities for the current user
+   */
+  list: protectedProcedure.query(async ({ ctx }) => {
+    try {
+      const activities = await getActivitiesByUser(ctx.user.id);
+      return activities;
+    } catch (error) {
+      console.error('Error fetching activities:', error);
+      throw new TRPCError({
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'حدث خطأ أثناء جلب النشاطات',
+      });
+    }
+  }),
+
+  /**
+   * Get activity by ID
+   */
+  getById: protectedProcedure
+    .input(z.object({ id: z.number() }))
+    .query(async ({ ctx, input }) => {
+      try {
+        const activity = await getActivityById(input.id);
+
+        if (!activity) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: 'النشاط غير موجود',
+          });
+        }
+
+        // Verify ownership
+        if (activity.userId !== ctx.user.id) {
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: 'ليس لديك صلاحية للوصول إلى هذا النشاط',
+          });
+        }
+
+        return activity;
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        console.error('Error fetching activity:', error);
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: 'حدث خطأ أثناء جلب النشاط',
+        });
+      }
+    }),
+
+  /**
+   * Get statistics for activities
+   */
+  getStats: protectedProcedure.query(async ({ ctx }) => {
+    try {
+      const activities = await getActivitiesByUser(ctx.user.id);
+
+      const stats = {
+        totalActivities: activities.length,
+        totalBeneficiaries: activities.reduce((sum, a) => sum + a.beneficiaries, 0),
+        totalAmount: activities.reduce((sum, a) => sum + a.amount, 0),
+        byType: {
+          food: {
+            count: 0,
+            beneficiaries: 0,
+            amount: 0,
+          },
+          water: {
+            count: 0,
+            beneficiaries: 0,
+            amount: 0,
+          },
+          medical: {
+            count: 0,
+            beneficiaries: 0,
+            amount: 0,
+          },
+          education: {
+            count: 0,
+            beneficiaries: 0,
+            amount: 0,
+          },
+        },
+      };
+
+      activities.forEach((activity) => {
+        const type = activity.type as 'food' | 'water' | 'medical' | 'education';
+        stats.byType[type].count += 1;
+        stats.byType[type].beneficiaries += activity.beneficiaries;
+        stats.byType[type].amount += activity.amount;
+      });
+
+      return stats;
+    } catch (error) {
+      console.error('Error fetching stats:', error);
+      throw new TRPCError({
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'حدث خطأ أثناء جلب الإحصائيات',
+      });
+    }
+  }),
+});

@@ -1,0 +1,227 @@
+import { useState } from 'react';
+import { useLocation } from 'wouter';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { trpc } from '@/lib/trpc';
+import { toast } from 'sonner';
+
+const activityTypes = [
+  { value: 'food', label: 'طعام', icon: '🍲' },
+  { value: 'water', label: 'مياه', icon: '💧' },
+  { value: 'medical', label: 'نقطة طبية', icon: '⚕️' },
+  { value: 'education', label: 'مدرسة', icon: '📚' },
+];
+
+export default function AddActivity() {
+  const [, navigate] = useLocation();
+  const [formData, setFormData] = useState({
+    type: 'food',
+    date: new Date().toISOString().split('T')[0],
+    location: '',
+    beneficiaries: '',
+    amount: '',
+    currency: 'USD',
+    description: '',
+  });
+
+  const createActivityMutation = trpc.activities.create.useMutation({
+    onSuccess: () => {
+      toast.success('تم إضافة النشاط بنجاح');
+      navigate('/activities');
+    },
+    onError: (error) => {
+      toast.error(error.message || 'حدث خطأ أثناء إضافة النشاط');
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!formData.location.trim()) {
+      toast.error('الموقع مطلوب');
+      return;
+    }
+
+    if (!formData.beneficiaries || parseInt(formData.beneficiaries) < 0) {
+      toast.error('عدد المستفيدين غير صحيح');
+      return;
+    }
+
+    if (!formData.amount || parseInt(formData.amount) < 0) {
+      toast.error('القيمة المالية غير صحيحة');
+      return;
+    }
+
+    createActivityMutation.mutate({
+      type: formData.type as 'food' | 'water' | 'medical' | 'education',
+      date: new Date(formData.date),
+      location: formData.location,
+      beneficiaries: parseInt(formData.beneficiaries),
+      amount: parseInt(formData.amount) * 100, // Convert to cents
+      currency: formData.currency,
+      description: formData.description || undefined,
+    });
+  };
+
+  const selectedType = activityTypes.find((t) => t.value === formData.type);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
+      <div className="max-w-2xl mx-auto">
+        <div className="mb-8">
+          <button
+            onClick={() => navigate('/activities')}
+            className="text-indigo-600 hover:text-indigo-700 mb-4 flex items-center gap-2"
+          >
+            ← العودة
+          </button>
+          <h1 className="text-3xl font-bold text-gray-900 text-right">إضافة نشاط جديد</h1>
+          <p className="text-gray-600 mt-2 text-right">سجل نشاطاً جديداً في المؤسسة</p>
+        </div>
+
+        <Card className="shadow-lg">
+          <CardHeader className="text-right">
+            <CardTitle>تفاصيل النشاط</CardTitle>
+            <CardDescription>أدخل معلومات النشاط الجديد</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Type Selection */}
+              <div>
+                <Label className="text-right block mb-3">نوع النشاط</Label>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {activityTypes.map((type) => (
+                    <button
+                      key={type.value}
+                      type="button"
+                      onClick={() => setFormData({ ...formData, type: type.value })}
+                      className={`p-4 rounded-lg border-2 transition text-center ${
+                        formData.type === type.value
+                          ? 'border-indigo-600 bg-indigo-50'
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                    >
+                      <div className="text-3xl mb-2">{type.icon}</div>
+                      <div className="text-sm font-medium">{type.label}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Date and Location */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="date" className="text-right block mb-2">
+                    التاريخ
+                  </Label>
+                  <Input
+                    id="date"
+                    type="date"
+                    value={formData.date}
+                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                    className="text-right"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="location" className="text-right block mb-2">
+                    الموقع
+                  </Label>
+                  <Input
+                    id="location"
+                    placeholder="أدخل موقع النشاط"
+                    value={formData.location}
+                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                    className="text-right"
+                  />
+                </div>
+              </div>
+
+              {/* Beneficiaries and Amount */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="beneficiaries" className="text-right block mb-2">
+                    عدد المستفيدين
+                  </Label>
+                  <Input
+                    id="beneficiaries"
+                    type="number"
+                    min="0"
+                    placeholder="0"
+                    value={formData.beneficiaries}
+                    onChange={(e) => setFormData({ ...formData, beneficiaries: e.target.value })}
+                    className="text-right"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="amount" className="text-right block mb-2">
+                    القيمة المالية
+                  </Label>
+                  <div className="flex gap-2">
+                    <Select value={formData.currency} onValueChange={(value) => setFormData({ ...formData, currency: value })}>
+                      <SelectTrigger className="w-24">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="USD">USD</SelectItem>
+                        <SelectItem value="EUR">EUR</SelectItem>
+                        <SelectItem value="SAR">SAR</SelectItem>
+                        <SelectItem value="AED">AED</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Input
+                      id="amount"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="0.00"
+                      value={formData.amount}
+                      onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+                      className="text-right flex-1"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Description */}
+              <div>
+                <Label htmlFor="description" className="text-right block mb-2">
+                  ملاحظات (اختياري)
+                </Label>
+                <Textarea
+                  id="description"
+                  placeholder="أضف أي ملاحظات إضافية عن النشاط"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  className="text-right min-h-24"
+                />
+              </div>
+
+              {/* Submit Buttons */}
+              <div className="flex gap-4 justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate('/activities')}
+                  disabled={createActivityMutation.isPending}
+                >
+                  إلغاء
+                </Button>
+                <Button
+                  type="submit"
+                  className="bg-indigo-600 hover:bg-indigo-700"
+                  disabled={createActivityMutation.isPending}
+                >
+                  {createActivityMutation.isPending ? 'جاري الحفظ...' : 'حفظ النشاط'}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

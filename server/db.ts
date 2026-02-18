@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, activities, InsertActivity, invoices, InsertInvoice, googleSheetsSync, InsertGoogleSheetsSync, googleDriveSettings, InsertGoogleDriveSettings } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,87 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Activities queries
+export async function createActivity(userId: number, activity: Omit<InsertActivity, 'userId'>) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  
+  const result = await db.insert(activities).values({
+    ...activity,
+    userId,
+  });
+  
+  return result;
+}
+
+export async function getActivitiesByUser(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  
+  return db.select().from(activities).where(eq(activities.userId, userId));
+}
+
+export async function getActivityById(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  
+  const result = await db.select().from(activities).where(eq(activities.id, id)).limit(1);
+  return result[0];
+}
+
+// Invoices queries
+export async function createInvoice(invoice: InsertInvoice) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  
+  return db.insert(invoices).values(invoice);
+}
+
+export async function getInvoicesByActivityId(activityId: number) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  
+  return db.select().from(invoices).where(eq(invoices.activityId, activityId));
+}
+
+// Google Sheets Sync queries
+export async function getGoogleSheetsSyncByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  
+  const result = await db.select().from(googleSheetsSync).where(eq(googleSheetsSync.userId, userId)).limit(1);
+  return result[0];
+}
+
+export async function upsertGoogleSheetsSync(userId: number, sync: Omit<InsertGoogleSheetsSync, 'userId'>) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  
+  return db.insert(googleSheetsSync).values({
+    ...sync,
+    userId,
+  }).onDuplicateKeyUpdate({
+    set: sync,
+  });
+}
+
+// Google Drive Settings queries
+export async function getGoogleDriveSettingsByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  
+  const result = await db.select().from(googleDriveSettings).where(eq(googleDriveSettings.userId, userId)).limit(1);
+  return result[0];
+}
+
+export async function upsertGoogleDriveSettings(userId: number, settings: Omit<InsertGoogleDriveSettings, 'userId'>) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  
+  return db.insert(googleDriveSettings).values({
+    ...settings,
+    userId,
+  }).onDuplicateKeyUpdate({
+    set: settings,
+  });
+}
