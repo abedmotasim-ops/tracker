@@ -1,6 +1,10 @@
+import { useState, useMemo } from 'react';
 import { useLocation } from 'wouter';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { trpc } from '@/lib/trpc';
 import { Loader2 } from 'lucide-react';
 
@@ -16,7 +20,65 @@ const activityTypeLabels: Record<string, { label: string; icon: string; color: s
 
 export default function Statistics() {
   const [, navigate] = useLocation();
-  const { data: stats, isLoading } = trpc.activities.getStats.useQuery();
+  const [filterType, setFilterType] = useState('all');
+  const [filterDateFrom, setFilterDateFrom] = useState('');
+  const [filterDateTo, setFilterDateTo] = useState('');
+  const { data: activities = [], isLoading: activitiesLoading } = trpc.activities.list.useQuery();
+  
+  const filteredActivities = useMemo(() => {
+    return activities.filter((activity) => {
+      // Type filter
+      if (filterType !== 'all' && activity.type !== filterType) {
+        return false;
+      }
+
+      // Date range filter
+      if (filterDateFrom) {
+        const activityDate = new Date(activity.date);
+        const fromDate = new Date(filterDateFrom);
+        if (activityDate < fromDate) {
+          return false;
+        }
+      }
+
+      if (filterDateTo) {
+        const activityDate = new Date(activity.date);
+        const toDate = new Date(filterDateTo);
+        toDate.setHours(23, 59, 59, 999);
+        if (activityDate > toDate) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }, [activities, filterType, filterDateFrom, filterDateTo]);
+
+  // Calculate stats from filtered activities
+  const stats = useMemo(() => {
+    const totalActivities = filteredActivities.length;
+    const totalBeneficiaries = filteredActivities.reduce((sum, a) => sum + (a.beneficiaries || 0), 0);
+    const totalAmount = filteredActivities.reduce((sum, a) => sum + (a.amount || 0), 0);
+    
+    const byType: Record<string, { count: number; beneficiaries: number; amount: number }> = {};
+    filteredActivities.forEach((activity) => {
+      if (!byType[activity.type]) {
+        byType[activity.type] = { count: 0, beneficiaries: 0, amount: 0 };
+      }
+      byType[activity.type].count++;
+      byType[activity.type].beneficiaries += activity.beneficiaries || 0;
+      byType[activity.type].amount += activity.amount || 0;
+    });
+
+    return {
+      totalActivities,
+      totalBeneficiaries,
+      totalAmount,
+      byType,
+    };
+  }, [filteredActivities]);
+
+  const isLoading = activitiesLoading;
 
   if (isLoading) {
     return (
@@ -24,19 +86,6 @@ export default function Statistics() {
         <div className="text-center">
           <Loader2 className="w-12 h-12 animate-spin text-indigo-600 mx-auto mb-4" />
           <p className="text-gray-600">جاري تحميل الإحصائيات...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!stats) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
-        <div className="max-w-6xl mx-auto">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 text-right">الإحصائيات</h1>
-            <p className="text-gray-600 mt-2 text-right">لا توجد بيانات حالياً</p>
-          </div>
         </div>
       </div>
     );
@@ -60,6 +109,59 @@ export default function Statistics() {
           <h1 className="text-3xl font-bold text-gray-900 text-right">الإحصائيات</h1>
           <p className="text-gray-600 mt-2 text-right">ملخص شامل لجميع النشاطات والمبادرات</p>
         </div>
+
+        {/* Filters Card */}
+        <Card className="mb-8 bg-indigo-50 border-indigo-200">
+          <CardHeader className="text-right">
+            <CardTitle>الفلاتر</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Filter by type */}
+              <div>
+                <Label className="text-right block mb-2">نوع النشاط</Label>
+                <Select value={filterType} onValueChange={setFilterType}>
+                  <SelectTrigger className="text-right">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">الكل</SelectItem>
+                    {Object.entries(activityTypeLabels).map(([value, { label, icon }]) => (
+                      <SelectItem key={value} value={value}>
+                        {icon} {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Filter from date */}
+              <div>
+                <Label className="text-right block mb-2">من التاريخ</Label>
+                <Input
+                  type="date"
+                  value={filterDateFrom}
+                  onChange={(e) => setFilterDateFrom(e.target.value)}
+                  className="text-right"
+                />
+              </div>
+
+              {/* Filter to date */}
+              <div>
+                <Label className="text-right block mb-2">إلى التاريخ</Label>
+                <Input
+                  type="date"
+                  value={filterDateTo}
+                  onChange={(e) => setFilterDateTo(e.target.value)}
+                  className="text-right"
+                />
+              </div>
+            </div>
+            <div className="mt-4 text-right text-sm text-gray-600">
+              عدد النشاطات المعروضة: <span className="font-semibold text-indigo-600">{filteredActivities.length}</span>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
