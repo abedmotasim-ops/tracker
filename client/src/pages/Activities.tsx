@@ -3,29 +3,36 @@ import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { trpc } from '@/lib/trpc';
-import { Loader2, Plus, Trash2 } from 'lucide-react';
+import { Loader2, Plus, Trash2, Download, FileText } from 'lucide-react';
+import { exportToExcel, exportToPDF } from '@/lib/export';
+import { toast } from 'sonner';
 
 const activityTypeLabels: Record<string, { label: string; icon: string }> = {
   food: { label: 'طعام', icon: '🍲' },
   water: { label: 'مياه', icon: '💧' },
   medical: { label: 'نقطة طبية', icon: '⚕️' },
   education: { label: 'مدرسة', icon: '📚' },
+  food_packages: { label: 'طرود غذائية', icon: '📦' },
+  health_packages: { label: 'طرود صحية', icon: '🏥' },
+  other: { label: 'أخرى', icon: '📌' },
 };
 
 export default function Activities() {
   const [, navigate] = useLocation();
   const [searchText, setSearchText] = useState('');
   const [filterType, setFilterType] = useState('all');
-  const [filterMonth, setFilterMonth] = useState('');
+  const [filterDateFrom, setFilterDateFrom] = useState('');
+  const [filterDateTo, setFilterDateTo] = useState('');
 
   const { data: activities = [], isLoading } = trpc.activities.list.useQuery();
 
   const filteredActivities = useMemo(() => {
     return activities.filter((activity) => {
       // Search filter
-      if (searchText && !activity.location.includes(searchText)) {
+      if (searchText && !activity.location.toLowerCase().includes(searchText.toLowerCase())) {
         return false;
       }
 
@@ -34,18 +41,27 @@ export default function Activities() {
         return false;
       }
 
-      // Month filter
-      if (filterMonth) {
+      // Date range filter
+      if (filterDateFrom) {
         const activityDate = new Date(activity.date);
-        const [year, month] = filterMonth.split('-');
-        if (activityDate.getFullYear() !== parseInt(year) || activityDate.getMonth() + 1 !== parseInt(month)) {
+        const fromDate = new Date(filterDateFrom);
+        if (activityDate < fromDate) {
+          return false;
+        }
+      }
+
+      if (filterDateTo) {
+        const activityDate = new Date(activity.date);
+        const toDate = new Date(filterDateTo);
+        toDate.setHours(23, 59, 59, 999);
+        if (activityDate > toDate) {
           return false;
         }
       }
 
       return true;
     });
-  }, [activities, searchText, filterType, filterMonth]);
+  }, [activities, searchText, filterType, filterDateFrom, filterDateTo]);
 
   const formatDate = (date: Date | string) => {
     const d = new Date(date);
@@ -54,6 +70,42 @@ export default function Activities() {
 
   const formatAmount = (amount: number) => {
     return (amount / 100).toLocaleString('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
+  const handleExportExcel = () => {
+    try {
+      const dataToExport = filteredActivities.map((activity) => ({
+        'نوع النشاط': activityTypeLabels[activity.type]?.label || activity.type,
+        'التاريخ': formatDate(activity.date),
+        'الموقع': activity.location,
+        'عدد المستفيدين': activity.beneficiaries,
+        'القيمة': `${formatAmount(activity.amount)} ${activity.currency}`,
+        'الوصف': activity.description || '-',
+      }));
+
+      exportToExcel(dataToExport, 'النشاطات');
+      toast.success('تم تصدير البيانات إلى Excel بنجاح');
+    } catch (error) {
+      toast.error('حدث خطأ أثناء التصدير');
+    }
+  };
+
+  const handleExportPDF = () => {
+    try {
+      const dataToExport = filteredActivities.map((activity) => ({
+        'نوع النشاط': activityTypeLabels[activity.type]?.label || activity.type,
+        'التاريخ': formatDate(activity.date),
+        'الموقع': activity.location,
+        'عدد المستفيدين': activity.beneficiaries,
+        'القيمة': `${formatAmount(activity.amount)} ${activity.currency}`,
+        'الوصف': activity.description || '-',
+      }));
+
+      exportToPDF(dataToExport, 'النشاطات');
+      toast.success('تم تصدير البيانات إلى PDF بنجاح');
+    } catch (error) {
+      toast.error('حدث خطأ أثناء التصدير');
+    }
   };
 
   if (isLoading) {
@@ -71,112 +123,165 @@ export default function Activities() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-center mb-8">
+          <div className="flex gap-2">
+            <Button
+              onClick={handleExportExcel}
+              variant="outline"
+              className="gap-2"
+              disabled={filteredActivities.length === 0}
+            >
+              <Download className="w-4 h-4" />
+              تصدير Excel
+            </Button>
+            <Button
+              onClick={handleExportPDF}
+              variant="outline"
+              className="gap-2"
+              disabled={filteredActivities.length === 0}
+            >
+              <FileText className="w-4 h-4" />
+              تصدير PDF
+            </Button>
+          </div>
           <Button
-            onClick={() => navigate('/activities/new')}
+            onClick={() => navigate('/add-activity')}
             className="bg-indigo-600 hover:bg-indigo-700 gap-2"
           >
             <Plus className="w-4 h-4" />
             نشاط جديد
           </Button>
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 text-right">النشاطات</h1>
-            <p className="text-gray-600 mt-2 text-right">إدارة وعرض جميع النشاطات</p>
-          </div>
         </div>
 
-        {/* Filters */}
-        <Card className="shadow-lg mb-6">
+        {/* Filters Card */}
+        <Card className="mb-8">
           <CardHeader className="text-right">
             <CardTitle>البحث والفلترة</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Input
-                placeholder="ابحث حسب الموقع..."
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                className="text-right"
-              />
-              <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger>
-                  <SelectValue placeholder="اختر النوع" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">جميع الأنواع</SelectItem>
-                  <SelectItem value="food">طعام</SelectItem>
-                  <SelectItem value="water">مياه</SelectItem>
-                  <SelectItem value="medical">نقطة طبية</SelectItem>
-                  <SelectItem value="education">مدرسة</SelectItem>
-                </SelectContent>
-              </Select>
-              <Input
-                type="month"
-                value={filterMonth}
-                onChange={(e) => setFilterMonth(e.target.value)}
-                className="text-right"
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Search by location */}
+              <div>
+                <Label className="text-right block mb-2">البحث حسب الموقع</Label>
+                <Input
+                  placeholder="ابحث عن موقع..."
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  className="text-right"
+                />
+              </div>
+
+              {/* Filter by type */}
+              <div>
+                <Label className="text-right block mb-2">نوع النشاط</Label>
+                <Select value={filterType} onValueChange={setFilterType}>
+                  <SelectTrigger className="text-right">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">الكل</SelectItem>
+                    {Object.entries(activityTypeLabels).map(([value, { label, icon }]) => (
+                      <SelectItem key={value} value={value}>
+                        {icon} {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Filter from date */}
+              <div>
+                <Label className="text-right block mb-2">من التاريخ</Label>
+                <Input
+                  type="date"
+                  value={filterDateFrom}
+                  onChange={(e) => setFilterDateFrom(e.target.value)}
+                  className="text-right"
+                />
+              </div>
+
+              {/* Filter to date */}
+              <div>
+                <Label className="text-right block mb-2">إلى التاريخ</Label>
+                <Input
+                  type="date"
+                  value={filterDateTo}
+                  onChange={(e) => setFilterDateTo(e.target.value)}
+                  className="text-right"
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 text-right text-sm text-gray-600">
+              عدد النشاطات: <span className="font-semibold text-indigo-600">{filteredActivities.length}</span>
             </div>
           </CardContent>
         </Card>
 
         {/* Activities List */}
-        {filteredActivities.length === 0 ? (
-          <Card className="shadow-lg">
-            <CardContent className="py-12 text-center">
-              <p className="text-gray-600 mb-4">لا توجد نشاطات</p>
-              <Button
-                onClick={() => navigate('/activities/new')}
-                className="bg-indigo-600 hover:bg-indigo-700"
-              >
-                أضف نشاطاً جديداً
-              </Button>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="space-y-4">
-            {filteredActivities.map((activity) => {
-              const typeInfo = activityTypeLabels[activity.type] || { label: activity.type, icon: '📌' };
-              return (
-                <Card key={activity.id} className="shadow-lg hover:shadow-xl transition">
-                  <CardContent className="p-6">
-                    <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
-                      <div className="text-right md:text-left">
-                        <p className="text-sm text-gray-600">النوع</p>
-                        <p className="font-bold text-lg">
-                          {typeInfo.icon} {typeInfo.label}
-                        </p>
+        <div className="space-y-4">
+          {filteredActivities.length === 0 ? (
+            <Card>
+              <CardContent className="py-12 text-center">
+                <p className="text-gray-500 mb-4">لا توجد نشاطات تطابق معايير البحث</p>
+                <Button onClick={() => navigate('/add-activity')} className="gap-2">
+                  <Plus className="w-4 h-4" />
+                  إضافة نشاط جديد
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            filteredActivities.map((activity) => (
+              <Card key={activity.id} className="hover:shadow-md transition">
+                <CardContent className="pt-6">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="flex-1 text-right">
+                      <div className="flex items-center gap-2 justify-end mb-2">
+                        <span className="text-2xl">{activityTypeLabels[activity.type]?.icon}</span>
+                        <h3 className="font-semibold text-lg text-gray-900">
+                          {activityTypeLabels[activity.type]?.label || activity.type}
+                        </h3>
                       </div>
-                      <div className="text-right md:text-left">
-                        <p className="text-sm text-gray-600">الموقع</p>
-                        <p className="font-bold">{activity.location}</p>
-                      </div>
-                      <div className="text-right md:text-left">
-                        <p className="text-sm text-gray-600">المستفيدون</p>
-                        <p className="font-bold text-lg text-green-600">{activity.beneficiaries}</p>
-                      </div>
-                      <div className="text-right md:text-left">
-                        <p className="text-sm text-gray-600">القيمة</p>
-                        <p className="font-bold text-lg text-blue-600">
-                          {formatAmount(activity.amount)} {activity.currency}
-                        </p>
-                      </div>
-                      <div className="text-right md:text-left">
-                        <p className="text-sm text-gray-600">التاريخ</p>
-                        <p className="font-bold">{formatDate(activity.date)}</p>
-                      </div>
+                      <p className="text-sm text-gray-600">{formatDate(activity.date)}</p>
                     </div>
-                    {activity.description && (
-                      <div className="mt-4 pt-4 border-t">
-                        <p className="text-sm text-gray-600 text-right">الملاحظات:</p>
-                        <p className="text-gray-700 text-right">{activity.description}</p>
+                    <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 pb-4 border-b">
+                    <div className="text-right">
+                      <p className="text-xs text-gray-500">الموقع</p>
+                      <p className="font-semibold text-gray-900">📍 {activity.location}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-gray-500">المستفيدون</p>
+                      <p className="font-semibold text-gray-900">{activity.beneficiaries}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-gray-500">القيمة</p>
+                      <p className="font-semibold text-indigo-600">
+                        {formatAmount(activity.amount)} {activity.currency}
+                      </p>
+                    </div>
+                    {activity.quantity && (
+                      <div className="text-right">
+                        <p className="text-xs text-gray-500">الكمية</p>
+                        <p className="font-semibold text-gray-900">{activity.quantity}</p>
                       </div>
                     )}
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        )}
+                  </div>
+
+                  {activity.description && (
+                    <div className="text-right">
+                      <p className="text-xs text-gray-500 mb-1">الملاحظات</p>
+                      <p className="text-gray-700">{activity.description}</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))
+          )}
+        </div>
       </div>
     </div>
   );

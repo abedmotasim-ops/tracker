@@ -78,6 +78,17 @@ export default function Home() {
   const beneficiariesStats = calculatePeriodStats(beneficiariesPeriod);
   const amountStats = calculatePeriodStats(amountPeriod);
 
+  const getCurrentMonthActivities = () => {
+    if (!activitiesData) return 0;
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    return activitiesData.filter((a) => {
+      const date = new Date(a.date);
+      return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
+    }).length;
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -155,7 +166,7 @@ export default function Home() {
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-right">إجمالي النشاطات</CardTitle>
@@ -164,6 +175,17 @@ export default function Home() {
             <CardContent>
               <div className="text-2xl font-bold text-right">{statsData?.totalActivities || 0}</div>
               <p className="text-xs text-gray-500 text-right">النشاطات المسجلة</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-right">النشاطات الشهرية</CardTitle>
+              <Calendar className="h-4 w-4 text-orange-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-right">{getCurrentMonthActivities()}</div>
+              <p className="text-xs text-gray-500 text-right">خلال الشهر الجاري</p>
             </CardContent>
           </Card>
 
@@ -223,13 +245,19 @@ export default function Home() {
         </div>
 
         {/* Action Buttons */}
-        <div className="mb-8">
+        <div className="mb-8 flex gap-4">
           <Button
             onClick={() => navigate('/add-activity')}
             className="bg-indigo-600 hover:bg-indigo-700 text-white"
           >
             <Plus className="mr-2 h-4 w-4" />
             {t('addNewActivity')}
+          </Button>
+          <Button
+            variant="outline"
+            className="gap-2"
+          >
+            📸 رفع صورة الغلاف
           </Button>
         </div>
 
