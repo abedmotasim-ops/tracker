@@ -45,6 +45,7 @@ export default function AddActivity() {
     endTime: '',
     teamMembers: [] as string[],
     invoiceFile: null as File | null,
+    customActivityType: '',
   });
 
   const createActivityMutation = trpc.activities.create.useMutation({
@@ -84,6 +85,15 @@ export default function AddActivity() {
       return;
     }
 
+    if (formData.type === 'other' && !formData.customActivityType.trim()) {
+      toast.error('يرجى تحديد نوع النشاط الآخر');
+      return;
+    }
+
+    const finalDescription = formData.type === 'other' && formData.customActivityType
+      ? `${formData.description ? formData.description + ' - ' : ''}نوع النشاط: ${formData.customActivityType}`
+      : formData.description;
+
     createActivityMutation.mutate({
       type: formData.type as any,
       date: new Date(formData.date),
@@ -92,7 +102,7 @@ export default function AddActivity() {
       beneficiaries: parseInt(formData.beneficiaries),
       amount: parseInt(formData.amount) * 100,
       currency: formData.currency,
-      description: formData.description || undefined,
+      description: finalDescription || undefined,
       quantity: formData.quantity || undefined,
       startTime: formData.startTime || undefined,
       endTime: formData.endTime || undefined,
@@ -101,6 +111,7 @@ export default function AddActivity() {
   };
 
   const selectedType = activityTypes.find((t) => t.value === formData.type);
+  const isOtherSelected = formData.type === 'other';
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
@@ -144,6 +155,22 @@ export default function AddActivity() {
                   ))}
                 </div>
               </div>
+
+              {/* Custom Activity Type Input */}
+              {formData.type === 'other' && (
+                <div>
+                  <Label htmlFor="customActivityType" className="text-right block mb-2">
+                    اكتب نوع النشاط الآخر
+                  </Label>
+                  <Input
+                    id="customActivityType"
+                    placeholder="مثال: برنامج تدريبي، حملة توعية، إلخ"
+                    value={formData.customActivityType}
+                    onChange={(e) => setFormData({ ...formData, customActivityType: e.target.value })}
+                    className="text-right"
+                  />
+                </div>
+              )}
 
               {/* Date and Location */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -315,11 +342,11 @@ export default function AddActivity() {
               {/* Description */}
               <div>
                 <Label htmlFor="description" className="text-right block mb-2">
-                  ملاحظات (اختياري)
+                  {isOtherSelected ? 'ملاحظات إضافية (اختياري)' : 'ملاحظات (اختياري)'}
                 </Label>
                 <Textarea
                   id="description"
-                  placeholder="أضف أي ملاحظات إضافية عن النشاط"
+                  placeholder={isOtherSelected ? 'أضف أي ملاحظات إضافية عن النشاط' : 'أضف أي ملاحظات إضافية عن النشاط'}
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   className="text-right min-h-24"
