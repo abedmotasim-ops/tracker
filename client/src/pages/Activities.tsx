@@ -122,6 +122,15 @@ export default function Activities() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
       <div className="max-w-6xl mx-auto">
+        <div className="mb-6">
+          <Button
+            variant="outline"
+            onClick={() => navigate('/')}
+            className="gap-2"
+          >
+            ← العودة للرئيسية
+          </Button>
+        </div>
         <div className="flex justify-between items-center mb-8">
           <div className="flex gap-2">
             <Button
@@ -143,13 +152,15 @@ export default function Activities() {
               تصدير PDF
             </Button>
           </div>
-          <Button
-            onClick={() => navigate('/add-activity')}
-            className="bg-indigo-600 hover:bg-indigo-700 gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            نشاط جديد
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              onClick={() => navigate('/add-activity')}
+              className="bg-indigo-600 hover:bg-indigo-700 gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              نشاط جديد
+            </Button>
+          </div>
         </div>
 
         {/* Filters Card */}

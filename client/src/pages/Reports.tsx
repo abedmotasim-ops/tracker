@@ -118,12 +118,13 @@ export default function Reports() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
-          <button
+          <Button
+            variant="outline"
             onClick={() => navigate('/')}
-            className="text-indigo-600 hover:text-indigo-700 mb-4 flex items-center gap-2"
+            className="gap-2 mb-4"
           >
-            ← العودة
-          </button>
+            ← العودة للرئيسية
+          </Button>
           <h1 className="text-3xl font-bold text-gray-900 text-right">التقارير الشهرية</h1>
           <p className="text-gray-600 mt-2 text-right">ملخص شامل للمبادرات والنشاطات الشهرية</p>
         </div>
