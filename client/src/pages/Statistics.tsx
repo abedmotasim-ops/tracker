@@ -6,7 +6,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { trpc } from '@/lib/trpc';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Calendar } from 'lucide-react';
+import { useLanguage } from '@/hooks/useLanguage';
+import { formatDateEnglishNumeric, getTextAlign } from '@/lib/dateFormatter';
 
 const activityTypeLabels: Record<string, { label: string; icon: string; color: string }> = {
   food: { label: 'طعام', icon: '🍲', color: 'bg-orange-100 text-orange-700' },
@@ -138,23 +140,39 @@ export default function Statistics() {
               {/* Filter from date */}
               <div>
                 <Label className="text-right block mb-2">من التاريخ</Label>
-                <Input
-                  type="date"
-                  value={filterDateFrom}
-                  onChange={(e) => setFilterDateFrom(e.target.value)}
-                  className="text-right"
-                />
+                <div className="flex items-center gap-2 border rounded-md px-3 py-2 bg-white">
+                  <Calendar className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+                  <Input
+                    type="date"
+                    value={filterDateFrom}
+                    onChange={(e) => setFilterDateFrom(e.target.value)}
+                    className="border-0 p-0 focus:ring-0 text-right"
+                  />
+                  {filterDateFrom && (
+                    <span className="text-sm text-gray-600 flex-shrink-0">
+                      {formatDateEnglishNumeric(filterDateFrom)}
+                    </span>
+                  )}
+                </div>
               </div>
 
               {/* Filter to date */}
               <div>
                 <Label className="text-right block mb-2">إلى التاريخ</Label>
-                <Input
-                  type="date"
-                  value={filterDateTo}
-                  onChange={(e) => setFilterDateTo(e.target.value)}
-                  className="text-right"
-                />
+                <div className="flex items-center gap-2 border rounded-md px-3 py-2 bg-white">
+                  <Calendar className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+                  <Input
+                    type="date"
+                    value={filterDateTo}
+                    onChange={(e) => setFilterDateTo(e.target.value)}
+                    className="border-0 p-0 focus:ring-0 text-right"
+                  />
+                  {filterDateTo && (
+                    <span className="text-sm text-gray-600 flex-shrink-0">
+                      {formatDateEnglishNumeric(filterDateTo)}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
             <div className="mt-4 text-right text-sm text-gray-600">

@@ -5,7 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { trpc } from '@/lib/trpc';
-import { Loader2, Download, BarChart3 } from 'lucide-react';
+import { Loader2, Download, BarChart3, Calendar } from 'lucide-react';
+import { formatDateEnglishNumeric } from '@/lib/dateFormatter';
 import { BarChart, Bar, PieChart, Pie, Cell, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { exportToExcel, exportToPDF } from '@/lib/export';
 import { toast } from 'sonner';
@@ -231,22 +232,38 @@ export default function Reports() {
 
               <div>
                 <label className="text-right block mb-2 font-semibold text-sm">من التاريخ</label>
-                <Input
-                  type="date"
-                  value={fromDate}
-                  onChange={(e) => setFromDate(e.target.value)}
-                  className="text-right"
-                />
+                <div className="flex items-center gap-2 border rounded-md px-3 py-2 bg-white">
+                  <Calendar className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+                  <Input
+                    type="date"
+                    value={fromDate}
+                    onChange={(e) => setFromDate(e.target.value)}
+                    className="border-0 p-0 focus:ring-0 text-right"
+                  />
+                  {fromDate && (
+                    <span className="text-sm text-gray-600 flex-shrink-0">
+                      {formatDateEnglishNumeric(fromDate)}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div>
                 <label className="text-right block mb-2 font-semibold text-sm">إلى التاريخ</label>
-                <Input
-                  type="date"
-                  value={toDate}
-                  onChange={(e) => setToDate(e.target.value)}
-                  className="text-right"
-                />
+                <div className="flex items-center gap-2 border rounded-md px-3 py-2 bg-white">
+                  <Calendar className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+                  <Input
+                    type="date"
+                    value={toDate}
+                    onChange={(e) => setToDate(e.target.value)}
+                    className="border-0 p-0 focus:ring-0 text-right"
+                  />
+                  {toDate && (
+                    <span className="text-sm text-gray-600 flex-shrink-0">
+                      {formatDateEnglishNumeric(toDate)}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 

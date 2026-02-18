@@ -6,18 +6,23 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { trpc } from '@/lib/trpc';
-import { Loader2, Plus, Trash2, Edit2, Shield, User } from 'lucide-react';
+import { Loader2, Plus, Trash2, Edit2, Shield, User, Activity } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/hooks/useLanguage';
-import { getTextAlign } from '@/lib/dateFormatter';
+import { getTextAlign, formatDateEnglishNumeric } from '@/lib/dateFormatter';
 
 export default function Members() {
   const [, navigate] = useLocation();
   const { t, language } = useLanguage();
   const [searchText, setSearchText] = useState('');
   const [filterRole, setFilterRole] = useState('all');
+  const [selectedUserActivities, setSelectedUserActivities] = useState<number | null>(null);
 
+  const { data: currentUser } = trpc.auth.me.useQuery();
   const { data: users = [], isLoading } = trpc.users.list.useQuery();
+  const { data: userActivities = [] } = trpc.activities.list.useQuery();
+
+  const isAdmin = currentUser?.role === 'admin';
 
   const filteredUsers = users.filter((user) => {
     if (searchText && !user.name?.toLowerCase().includes(searchText.toLowerCase())) {
@@ -28,6 +33,10 @@ export default function Members() {
     }
     return true;
   });
+
+  const getActivitiesForUser = (userId: number) => {
+    return userActivities.filter((activity) => activity.userId === userId);
+  };
 
   const textAlign = getTextAlign(language);
 
@@ -53,8 +62,21 @@ export default function Members() {
           >
             {language === 'ar' ? '← العودة للرئيسية' : language === 'en' ? '← Back to Home' : '← Zurück zur Startseite'}
           </Button>
-          <h1 className="text-3xl font-bold text-gray-900">{t('members')}</h1>
-          <p className="text-gray-600 mt-2">{t('manageTeamMembers')}</p>
+          <div className="flex justify-between items-start">
+            <div style={{ flex: 1 }}>
+              <h1 className="text-3xl font-bold text-gray-900">{t('members')}</h1>
+              <p className="text-gray-600 mt-2">{t('manageTeamMembers')}</p>
+            </div>
+            {isAdmin && (
+              <Button
+                onClick={() => navigate('/add-member')}
+                className="gap-2 bg-indigo-600 hover:bg-indigo-700"
+              >
+                <Plus className="w-4 h-4" />
+                {language === 'ar' ? 'إضافة عضو' : language === 'en' ? 'Add Member' : 'Mitglied hinzufügen'}
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Filters */}
@@ -133,36 +155,75 @@ export default function Members() {
                       <div className="flex justify-between">
                         <span className="text-gray-600">{t('joinDate')}:</span>
                         <span className="font-semibold">
-                          {new Date(user.createdAt).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: '2-digit',
-                            day: '2-digit',
-                          })}
+                          {formatDateEnglishNumeric(user.createdAt)}
                         </span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-gray-600">{t('lastLogin')}:</span>
                         <span className="font-semibold">
-                          {new Date(user.lastSignedIn).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: '2-digit',
-                            day: '2-digit',
-                          })}
+                          {formatDateEnglishNumeric(user.lastSignedIn)}
                         </span>
                       </div>
+                      {isAdmin && (
+                        <div className="flex justify-between pt-2 border-t">
+                          <span className="text-gray-600">{language === 'ar' ? 'النشاطات' : language === 'en' ? 'Activities' : 'Aktivitäten'}:</span>
+                          <span className="font-semibold text-indigo-600">
+                            {getActivitiesForUser(user.id).length}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="flex-1 gap-2"
-                        disabled
-                      >
-                        <Edit2 className="w-4 h-4" />
-                        {t('edit')}
-                      </Button>
+                      {isAdmin && (
+                        <>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="flex-1 gap-2"
+                            onClick={() => setSelectedUserActivities(selectedUserActivities === user.id ? null : user.id)}
+                          >
+                            <Activity className="w-4 h-4" />
+                            {language === 'ar' ? 'النشاطات' : language === 'en' ? 'Activities' : 'Aktivitäten'}
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="gap-2"
+                            disabled
+                          >
+                            <Edit2 className="w-4 h-4" />
+                            {t('edit')}
+                          </Button>
+                        </>
+                      )}
                     </div>
+
+                    {/* User Activities */}
+                    {isAdmin && selectedUserActivities === user.id && (
+                      <div className="mt-4 pt-4 border-t">
+                        <p className="font-semibold mb-3 text-sm">
+                          {language === 'ar' ? 'نشاطات العضو' : language === 'en' ? 'Member Activities' : 'Aktivitäten des Mitglieds'}
+                        </p>
+                        {getActivitiesForUser(user.id).length === 0 ? (
+                          <p className="text-sm text-gray-500">{t('noData')}</p>
+                        ) : (
+                          <div className="space-y-2">
+                            {getActivitiesForUser(user.id).map((activity) => (
+                              <div key={activity.id} className="bg-gray-50 p-3 rounded text-sm">
+                                <div className="flex justify-between">
+                                  <span className="font-medium">{activity.location}</span>
+                                  <span className="text-gray-600">{formatDateEnglishNumeric(activity.date)}</span>
+                                </div>
+                                <p className="text-gray-600 mt-1">
+                                  {language === 'ar' ? 'المستفيدين' : language === 'en' ? 'Beneficiaries' : 'Begünstigte'}: {activity.beneficiaries}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               ))}

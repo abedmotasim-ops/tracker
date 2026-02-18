@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { trpc } from '@/lib/trpc';
-import { Loader2, Plus, Trash2, Download, FileText, Edit2, Clock, User } from 'lucide-react';
+import { Loader2, Plus, Trash2, Download, FileText, Edit2, Clock, User, Calendar } from 'lucide-react';
 import { exportToExcel, exportToPDF } from '@/lib/export';
 import { toast } from 'sonner';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -218,22 +218,40 @@ export default function Activities() {
 
               <div>
                 <Label style={{ textAlign }}>{t('fromDate')}</Label>
-                <Input
-                  type="date"
-                  value={filterDateFrom}
-                  onChange={(e) => setFilterDateFrom(e.target.value)}
-                  style={{ textAlign }}
-                />
+                <div className="flex items-center gap-2 border rounded-md px-3 py-2 bg-white">
+                  <Calendar className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+                  <Input
+                    type="date"
+                    value={filterDateFrom}
+                    onChange={(e) => setFilterDateFrom(e.target.value)}
+                    style={{ textAlign }}
+                    className="border-0 p-0 focus:ring-0"
+                  />
+                  {filterDateFrom && (
+                    <span className="text-sm text-gray-600 flex-shrink-0">
+                      {formatDateEnglishNumeric(filterDateFrom)}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div>
                 <Label style={{ textAlign }}>{t('toDate')}</Label>
-                <Input
-                  type="date"
-                  value={filterDateTo}
-                  onChange={(e) => setFilterDateTo(e.target.value)}
-                  style={{ textAlign }}
-                />
+                <div className="flex items-center gap-2 border rounded-md px-3 py-2 bg-white">
+                  <Calendar className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+                  <Input
+                    type="date"
+                    value={filterDateTo}
+                    onChange={(e) => setFilterDateTo(e.target.value)}
+                    style={{ textAlign }}
+                    className="border-0 p-0 focus:ring-0"
+                  />
+                  {filterDateTo && (
+                    <span className="text-sm text-gray-600 flex-shrink-0">
+                      {formatDateEnglishNumeric(filterDateTo)}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -261,22 +279,40 @@ export default function Activities() {
 
                 <div>
                   <Label style={{ textAlign }}>{t('fromDate')}</Label>
-                  <Input
-                    type="date"
-                    value={exportDateFrom}
-                    onChange={(e) => setExportDateFrom(e.target.value)}
-                    style={{ textAlign }}
-                  />
+                  <div className="flex items-center gap-2 border rounded-md px-3 py-2 bg-white">
+                    <Calendar className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+                    <Input
+                      type="date"
+                      value={exportDateFrom}
+                      onChange={(e) => setExportDateFrom(e.target.value)}
+                      style={{ textAlign }}
+                      className="border-0 p-0 focus:ring-0"
+                    />
+                    {exportDateFrom && (
+                      <span className="text-sm text-gray-600 flex-shrink-0">
+                        {formatDateEnglishNumeric(exportDateFrom)}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div>
                   <Label style={{ textAlign }}>{t('toDate')}</Label>
-                  <Input
-                    type="date"
-                    value={exportDateTo}
-                    onChange={(e) => setExportDateTo(e.target.value)}
-                    style={{ textAlign }}
-                  />
+                  <div className="flex items-center gap-2 border rounded-md px-3 py-2 bg-white">
+                    <Calendar className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+                    <Input
+                      type="date"
+                      value={exportDateTo}
+                      onChange={(e) => setExportDateTo(e.target.value)}
+                      style={{ textAlign }}
+                      className="border-0 p-0 focus:ring-0"
+                    />
+                    {exportDateTo && (
+                      <span className="text-sm text-gray-600 flex-shrink-0">
+                        {formatDateEnglishNumeric(exportDateTo)}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div className="flex gap-2 items-end">
