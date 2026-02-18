@@ -175,3 +175,29 @@
     }
   }
 }
+
+/* LTR Input Fields - Force English numbers and layout */
+.ltr-input {
+  direction: ltr;
+  text-align: left;
+  font-variant-numeric: lining-nums;
+}
+
+.ltr-input::placeholder {
+  direction: ltr;
+  text-align: left;
+}
+
+/* Input date and time elements */
+input[type="date"],
+input[type="time"] {
+  font-variant-numeric: lining-nums;
+}
+
+/* Ensure numbers are always English */
+input[type="number"],
+input[type="date"],
+input[type="time"] {
+  font-family: 'Courier New', monospace;
+  font-variant-numeric: lining-nums;
+}

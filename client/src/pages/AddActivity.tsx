@@ -9,6 +9,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { trpc } from '@/lib/trpc';
 import { toast } from 'sonner';
+import { useLanguage } from '@/hooks/useLanguage';
+import { formatNumberEnglish } from '@/lib/dateFormatter';
 
 const activityTypes = [
   { value: 'food', label: 'طعام', icon: '🍲' },
@@ -31,6 +33,7 @@ const teamMembersOptions = [
 
 export default function AddActivity() {
   const [, navigate] = useLocation();
+  const { t, language } = useLanguage();
   const [formData, setFormData] = useState({
     type: 'food',
     date: new Date().toISOString().split('T')[0],
@@ -187,7 +190,8 @@ export default function AddActivity() {
                     type="date"
                     value={formData.date}
                     onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                    className="text-right"
+                    className="text-right ltr-input"
+                    lang="en"
                   />
                 </div>
                 <div>
@@ -232,7 +236,8 @@ export default function AddActivity() {
                     placeholder="0"
                     value={formData.beneficiaries}
                     onChange={(e) => setFormData({ ...formData, beneficiaries: e.target.value })}
-                    className="text-right"
+                    className="text-right ltr-input"
+                    lang="en"
                   />
                 </div>
                 <div>
@@ -259,7 +264,8 @@ export default function AddActivity() {
                       placeholder="0.00"
                       value={formData.amount}
                       onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-                      className="text-right flex-1"
+                      className="text-right flex-1 ltr-input"
+                      lang="en"
                     />
                   </div>
                 </div>
@@ -290,7 +296,8 @@ export default function AddActivity() {
                     type="time"
                     value={formData.startTime}
                     onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-                    className="text-right"
+                    className="text-right ltr-input"
+                    lang="en"
                   />
                 </div>
                 <div>
@@ -302,7 +309,8 @@ export default function AddActivity() {
                     type="time"
                     value={formData.endTime}
                     onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-                    className="text-right"
+                    className="text-right ltr-input"
+                    lang="en"
                   />
                 </div>
               </div>
