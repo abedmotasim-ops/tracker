@@ -94,7 +94,7 @@ export default function Statistics() {
   }
 
   const formatAmount = (amount: number) => {
-    return (amount / 100).toLocaleString('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return formatNumberEnglish(Math.round((amount / 100) * 100) / 100);
   };
 
   return (

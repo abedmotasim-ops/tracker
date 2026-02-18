@@ -10,7 +10,7 @@ import { Loader2, Plus, Trash2, Download, FileText, Edit2, Clock, User, Calendar
 import { exportToExcel, exportToPDF } from '@/lib/export';
 import { toast } from 'sonner';
 import { useLanguage } from '@/hooks/useLanguage';
-import { formatDateEnglishNumeric, getTextAlign } from '@/lib/dateFormatter';
+import { formatDateEnglishNumeric, getTextAlign, formatNumberEnglish } from '@/lib/dateFormatter';
 
 export default function Activities() {
   const [, navigate] = useLocation();
@@ -71,10 +71,7 @@ export default function Activities() {
   }, [activities, searchText, filterType, filterDateFrom, filterDateTo]);
 
   const formatAmount = (amount: number) => {
-    return (amount / 100).toLocaleString(language === 'ar' ? 'ar-SA' : language === 'en' ? 'en-US' : 'de-DE', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
+    return formatNumberEnglish(Math.round((amount / 100) * 100) / 100);
   };
 
   const getExportData = () => {
@@ -374,7 +371,7 @@ export default function Activities() {
                           <span className="font-semibold">{t('location')}:</span> {activity.location}
                         </p>
                         <p>
-                          <span className="font-semibold">{t('beneficiaries')}:</span> {activity.beneficiaries.toLocaleString(language === 'ar' ? 'ar-SA' : language === 'en' ? 'en-US' : 'de-DE')}
+                          <span className="font-semibold">{t('beneficiaries')}:</span> {formatNumberEnglish(activity.beneficiaries)}
                         </p>
                         <p>
                           <span className="font-semibold">{t('amount')}:</span> ${formatAmount(activity.amount)}

@@ -115,7 +115,7 @@ export default function Reports() {
   }, [monthlyReport]);
 
   const formatAmount = (amount: number) => {
-    return (amount / 100).toLocaleString('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return formatNumberEnglish(Math.round((amount / 100) * 100) / 100);
   };
 
   const generateMonthOptions = () => {
@@ -124,7 +124,7 @@ export default function Reports() {
       const date = new Date();
       date.setMonth(date.getMonth() - i);
       const value = date.toISOString().slice(0, 7);
-      const label = date.toLocaleDateString('ar-SA', { year: 'numeric', month: 'long' });
+      const label = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
       options.push({ value, label });
     }
     return options;
@@ -134,7 +134,7 @@ export default function Reports() {
     try {
       const data = filteredReport.map((activity) => ({
         'نوع النشاط': activityTypeLabels[activity.type]?.label || activity.type,
-        'التاريخ': new Date(activity.date).toLocaleDateString('ar-SA'),
+        'التاريخ': formatDateEnglishNumeric(activity.date),
         'الموقع': activity.location,
         'عدد المستفيدين': activity.beneficiaries,
         'القيمة': formatAmount(activity.amount),
@@ -151,7 +151,7 @@ export default function Reports() {
     try {
       const data = filteredReport.map((activity) => ({
         'نوع النشاط': activityTypeLabels[activity.type]?.label || activity.type,
-        'التاريخ': new Date(activity.date).toLocaleDateString('ar-SA'),
+        'التاريخ': formatDateEnglishNumeric(activity.date),
         'الموقع': activity.location,
         'عدد المستفيدين': activity.beneficiaries,
         'القيمة': formatAmount(activity.amount),
@@ -440,7 +440,7 @@ export default function Reports() {
                           </p>
                           <p>
                             <span className="text-gray-600">المستفيدون:</span>
-                            <span className="font-semibold ml-2">{data.beneficiaries.toLocaleString('ar-SA')}</span>
+                            <span className="font-semibold ml-2">{formatNumberEnglish(data.beneficiaries)}</span>
                           </p>
                           <p>
                             <span className="text-gray-600">القيمة:</span>
