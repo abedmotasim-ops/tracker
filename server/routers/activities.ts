@@ -4,13 +4,18 @@ import { createActivity, getActivitiesByUser, getActivityById } from '../db';
 import { TRPCError } from '@trpc/server';
 
 const createActivitySchema = z.object({
-  type: z.enum(['food', 'water', 'medical', 'education']),
+  type: z.enum(['food', 'water', 'medical', 'education', 'food_packages', 'health_packages', 'other']),
   date: z.date(),
   location: z.string().min(1, 'الموقع مطلوب'),
+  locationCoordinates: z.string().optional(),
   beneficiaries: z.number().int().min(0),
   amount: z.number().int().min(0),
   currency: z.string().default('USD'),
   description: z.string().optional(),
+  quantity: z.string().optional(),
+  startTime: z.string().optional(),
+  endTime: z.string().optional(),
+  teamMembers: z.array(z.string()).optional(),
 });
 
 export const activitiesRouter = router({
@@ -25,10 +30,15 @@ export const activitiesRouter = router({
           type: input.type,
           date: input.date,
           location: input.location,
+          locationCoordinates: input.locationCoordinates,
           beneficiaries: input.beneficiaries,
           amount: input.amount,
           currency: input.currency,
           description: input.description,
+          quantity: input.quantity,
+          startTime: input.startTime,
+          endTime: input.endTime,
+          teamMembers: input.teamMembers ? JSON.stringify(input.teamMembers) : undefined,
         });
 
         return {

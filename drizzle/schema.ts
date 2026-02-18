@@ -27,13 +27,28 @@ export type InsertUser = typeof users.$inferInsert;
 
 // Activity types enum
 export const activityTypes = [
-  'food',      // طعام
-  'water',     // مياه
-  'medical',   // نقطة طبية
-  'education', // مدرسة
+  'food',           // طعام
+  'water',          // مياه
+  'medical',        // نقطة طبية
+  'education',      // مدرسة
+  'food_packages',  // طرود غذائية
+  'health_packages', // طرود صحية
+  'other',          // أخرى
 ] as const;
 
 export type ActivityType = (typeof activityTypes)[number];
+
+// Team members
+export const teamMembers = [
+  'معتصم',
+  'نبيل',
+  'عبد الرحمن',
+  'شرين',
+  'نهاية',
+  'حنين',
+] as const;
+
+export type TeamMember = (typeof teamMembers)[number];
 
 /**
  * Activities table - stores daily activities/initiatives
@@ -41,14 +56,19 @@ export type ActivityType = (typeof activityTypes)[number];
 export const activities = mysqlTable('activities', {
   id: int('id').autoincrement().primaryKey(),
   userId: int('userId').notNull().references(() => users.id),
-  type: varchar('type', { length: 32 }).notNull(), // food, water, medical, education
-  date: timestamp('date').notNull(), // Activity date
-  location: varchar('location', { length: 255 }).notNull(), // Location of activity
-  beneficiaries: int('beneficiaries').notNull().default(0), // Number of beneficiaries
-  amount: int('amount').notNull().default(0), // Amount in cents (e.g., 10000 = $100)
+  type: varchar('type', { length: 32 }).notNull(),
+  date: timestamp('date').notNull(),
+  location: varchar('location', { length: 255 }).notNull(),
+  locationCoordinates: varchar('locationCoordinates', { length: 100 }),
+  beneficiaries: int('beneficiaries').notNull().default(0),
+  amount: int('amount').notNull().default(0),
   currency: varchar('currency', { length: 3 }).default('USD').notNull(),
-  description: text('description'), // Additional notes
-  googleSheetsRowId: varchar('googleSheetsRowId', { length: 255 }), // Reference to Google Sheets row
+  description: text('description'),
+  quantity: varchar('quantity', { length: 255 }),
+  startTime: varchar('startTime', { length: 5 }),
+  endTime: varchar('endTime', { length: 5 }),
+  teamMembers: text('teamMembers'),
+  googleSheetsRowId: varchar('googleSheetsRowId', { length: 255 }),
   createdAt: timestamp('createdAt').defaultNow().notNull(),
   updatedAt: timestamp('updatedAt').defaultNow().onUpdateNow().notNull(),
 });
@@ -57,16 +77,17 @@ export type Activity = typeof activities.$inferSelect;
 export type InsertActivity = typeof activities.$inferInsert;
 
 /**
- * Invoices table - stores invoice files and metadata
+ * Invoices/Notifications table - stores invoice files, payment notifications, and transfers
  */
 export const invoices = mysqlTable('invoices', {
   id: int('id').autoincrement().primaryKey(),
   activityId: int('activityId').notNull().references(() => activities.id, { onDelete: 'cascade' }),
   fileName: varchar('fileName', { length: 255 }).notNull(),
-  fileUrl: text('fileUrl').notNull(), // URL to file (Google Drive or S3)
-  googleDriveFileId: varchar('googleDriveFileId', { length: 255 }), // Google Drive file ID
+  fileUrl: text('fileUrl').notNull(),
+  googleDriveFileId: varchar('googleDriveFileId', { length: 255 }),
   mimeType: varchar('mimeType', { length: 100 }).default('application/pdf'),
-  fileSize: int('fileSize'), // File size in bytes
+  fileSize: int('fileSize'),
+  fileType: varchar('fileType', { length: 50 }).default('invoice'),
   uploadedAt: timestamp('uploadedAt').defaultNow().notNull(),
   createdAt: timestamp('createdAt').defaultNow().notNull(),
 });
@@ -96,7 +117,7 @@ export type InsertGoogleSheetsSync = typeof googleSheetsSync.$inferInsert;
 export const googleDriveSettings = mysqlTable('googleDriveSettings', {
   id: int('id').autoincrement().primaryKey(),
   userId: int('userId').notNull().references(() => users.id),
-  folderId: varchar('folderId', { length: 255 }).notNull(), // Google Drive folder ID
+  folderId: varchar('folderId', { length: 255 }).notNull(),
   folderName: varchar('folderName', { length: 255 }).notNull().default('Institution Activities'),
   createdAt: timestamp('createdAt').defaultNow().notNull(),
   updatedAt: timestamp('updatedAt').defaultNow().onUpdateNow().notNull(),

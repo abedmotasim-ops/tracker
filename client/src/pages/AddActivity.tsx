@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import { trpc } from '@/lib/trpc';
 import { toast } from 'sonner';
 
@@ -14,6 +15,18 @@ const activityTypes = [
   { value: 'water', label: 'مياه', icon: '💧' },
   { value: 'medical', label: 'نقطة طبية', icon: '⚕️' },
   { value: 'education', label: 'مدرسة', icon: '📚' },
+  { value: 'food_packages', label: 'طرود غذائية', icon: '📦' },
+  { value: 'health_packages', label: 'طرود صحية', icon: '🏥' },
+  { value: 'other', label: 'أخرى', icon: '📌' },
+];
+
+const teamMembersOptions = [
+  'معتصم',
+  'نبيل',
+  'عبد الرحمن',
+  'شرين',
+  'نهاية',
+  'حنين',
 ];
 
 export default function AddActivity() {
@@ -22,10 +35,16 @@ export default function AddActivity() {
     type: 'food',
     date: new Date().toISOString().split('T')[0],
     location: '',
+    locationCoordinates: '',
     beneficiaries: '',
     amount: '',
     currency: 'USD',
     description: '',
+    quantity: '',
+    startTime: '',
+    endTime: '',
+    teamMembers: [] as string[],
+    invoiceFile: null as File | null,
   });
 
   const createActivityMutation = trpc.activities.create.useMutation({
@@ -37,6 +56,15 @@ export default function AddActivity() {
       toast.error(error.message || 'حدث خطأ أثناء إضافة النشاط');
     },
   });
+
+  const handleTeamMemberChange = (member: string, checked: boolean) => {
+    setFormData({
+      ...formData,
+      teamMembers: checked
+        ? [...formData.teamMembers, member]
+        : formData.teamMembers.filter((m) => m !== member),
+    });
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,13 +85,18 @@ export default function AddActivity() {
     }
 
     createActivityMutation.mutate({
-      type: formData.type as 'food' | 'water' | 'medical' | 'education',
+      type: formData.type as any,
       date: new Date(formData.date),
       location: formData.location,
+      locationCoordinates: formData.locationCoordinates || undefined,
       beneficiaries: parseInt(formData.beneficiaries),
-      amount: parseInt(formData.amount) * 100, // Convert to cents
+      amount: parseInt(formData.amount) * 100,
       currency: formData.currency,
       description: formData.description || undefined,
+      quantity: formData.quantity || undefined,
+      startTime: formData.startTime || undefined,
+      endTime: formData.endTime || undefined,
+      teamMembers: formData.teamMembers.length > 0 ? formData.teamMembers : undefined,
     });
   };
 
@@ -71,7 +104,7 @@ export default function AddActivity() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
-      <div className="max-w-2xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         <div className="mb-8">
           <button
             onClick={() => navigate('/activities')}
@@ -140,6 +173,21 @@ export default function AddActivity() {
                 </div>
               </div>
 
+              {/* Location Coordinates (Google Maps) */}
+              <div>
+                <Label htmlFor="coordinates" className="text-right block mb-2">
+                  إحداثيات الموقع (خطوط الطول والعرض)
+                </Label>
+                <Input
+                  id="coordinates"
+                  placeholder="مثال: 24.7136,46.6753"
+                  value={formData.locationCoordinates}
+                  onChange={(e) => setFormData({ ...formData, locationCoordinates: e.target.value })}
+                  className="text-right"
+                />
+                <p className="text-xs text-gray-500 mt-1 text-right">يمكنك الحصول على الإحداثيات من Google Maps</p>
+              </div>
+
               {/* Beneficiaries and Amount */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -184,6 +232,84 @@ export default function AddActivity() {
                     />
                   </div>
                 </div>
+              </div>
+
+              {/* Quantity/Items */}
+              <div>
+                <Label htmlFor="quantity" className="text-right block mb-2">
+                  الكمية / المقادير / الأصناف
+                </Label>
+                <Input
+                  id="quantity"
+                  placeholder="مثال: 50 وجبة، 100 لتر ماء، 30 دواء"
+                  value={formData.quantity}
+                  onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
+                  className="text-right"
+                />
+              </div>
+
+              {/* Time Duration */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="startTime" className="text-right block mb-2">
+                    وقت البداية
+                  </Label>
+                  <Input
+                    id="startTime"
+                    type="time"
+                    value={formData.startTime}
+                    onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+                    className="text-right"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="endTime" className="text-right block mb-2">
+                    وقت النهاية
+                  </Label>
+                  <Input
+                    id="endTime"
+                    type="time"
+                    value={formData.endTime}
+                    onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                    className="text-right"
+                  />
+                </div>
+              </div>
+
+              {/* Team Members */}
+              <div>
+                <Label className="text-right block mb-3">أعضاء الفريق المشارك</Label>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 bg-gray-50 p-4 rounded-lg">
+                  {teamMembersOptions.map((member) => (
+                    <div key={member} className="flex items-center gap-2">
+                      <Checkbox
+                        id={member}
+                        checked={formData.teamMembers.includes(member)}
+                        onCheckedChange={(checked) => handleTeamMemberChange(member, checked as boolean)}
+                      />
+                      <label htmlFor={member} className="text-sm cursor-pointer">
+                        {member}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Invoice/Payment Upload */}
+              <div>
+                <Label htmlFor="invoice" className="text-right block mb-2">
+                  تحميل الإشعارات (الفواتير والحويلات)
+                </Label>
+                <Input
+                  id="invoice"
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                  onChange={(e) => setFormData({ ...formData, invoiceFile: e.target.files?.[0] || null })}
+                  className="text-right"
+                />
+                {formData.invoiceFile && (
+                  <p className="text-sm text-green-600 mt-2">✓ تم اختيار الملف: {formData.invoiceFile.name}</p>
+                )}
               </div>
 
               {/* Description */}
