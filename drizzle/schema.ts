@@ -137,6 +137,25 @@ export type GoogleSheetsSync = typeof googleSheetsSync.$inferSelect;
 export type InsertGoogleSheetsSync = typeof googleSheetsSync.$inferInsert;
 
 /**
+ * Cover Images - stores cover photos for the organization
+ */
+export const coverImages = mysqlTable('coverImages', {
+  id: int('id').autoincrement().primaryKey(),
+  userId: int('userId').notNull().references(() => users.id),
+  imageUrl: text('imageUrl').notNull(),
+  s3Key: varchar('s3Key', { length: 255 }).notNull(),
+  fileName: varchar('fileName', { length: 255 }).notNull(),
+  mimeType: varchar('mimeType', { length: 100 }).default('image/jpeg'),
+  fileSize: int('fileSize'),
+  isActive: boolean('isActive').default(true),
+  uploadedAt: timestamp('uploadedAt').defaultNow().notNull(),
+  createdAt: timestamp('createdAt').defaultNow().notNull(),
+});
+
+export type CoverImage = typeof coverImages.$inferSelect;
+export type InsertCoverImage = typeof coverImages.$inferInsert;
+
+/**
  * Google Drive Integration
  */
 export const googleDriveSettings = mysqlTable('googleDriveSettings', {

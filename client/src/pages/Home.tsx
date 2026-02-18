@@ -15,6 +15,8 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { trpc } from '@/lib/trpc';
 import { Calendar, Users, TrendingUp, Plus, Camera } from 'lucide-react';
+import { toast } from 'sonner';
+import { useRef } from 'react';
 
 type PeriodType = 'week' | 'two_weeks' | 'month' | 'six_months' | 'year' | 'all';
 
@@ -40,6 +42,48 @@ export default function Home() {
       setRecentActivities(activitiesData);
     }
   }, [activitiesData]);
+
+  const fileInputRef: any = useRef<HTMLInputElement>(null);
+  const [coverImageUrl, setCoverImageUrl] = useState<string | null>(null);
+  const uploadCoverImageMutation = trpc.images.uploadCoverImage.useMutation();
+  const { data: activeCoverImage } = trpc.images.getActiveCoverImage.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
+
+  useEffect(() => {
+    if (activeCoverImage?.imageUrl) {
+      setCoverImageUrl(activeCoverImage.imageUrl);
+    }
+  }, [activeCoverImage]);
+
+  const handleCoverImageClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleCoverImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        const base64 = event.target?.result as string;
+        const base64Data = base64.split(',')[1];
+
+        await uploadCoverImageMutation.mutateAsync({
+          imageData: base64Data,
+          fileName: file.name,
+          mimeType: file.type,
+          fileSize: file.size,
+        });
+
+        toast.success('تم رفع صورة الغلاف بنجاح');
+      };
+      reader.readAsDataURL(file);
+    } catch (error) {
+      toast.error('فشل رفع صورة الغلاف');
+    }
+  };
 
   const calculatePeriodStats = (period: PeriodType) => {
     if (!activitiesData) return { beneficiaries: 0, amount: 0 };
@@ -154,9 +198,18 @@ export default function Home() {
               size="icon"
               className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
               title="رفع صورة الغلاف"
+              onClick={handleCoverImageClick}
+              disabled={uploadCoverImageMutation.isPending}
             >
               <Camera className="w-5 h-5" />
             </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleCoverImageChange}
+              className="hidden"
+            />
             <Button
               variant="outline"
               onClick={() => logout()}
@@ -171,6 +224,17 @@ export default function Home() {
           </div>
         </div>
       </div>
+
+      {/* Cover Image Section */}
+      {coverImageUrl && (
+        <div className="mb-8 rounded-lg overflow-hidden shadow-lg">
+          <img
+            src={coverImageUrl}
+            alt="صورة الغلاف"
+            className="w-full h-64 object-cover"
+          />
+        </div>
+      )}
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Quick Stats */}
