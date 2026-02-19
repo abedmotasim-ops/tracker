@@ -250,9 +250,11 @@ html[dir="rtl"] input[type="time"] {
    the selected language.
 */
 
-/* Force English numerals globally */
+/* Force English numerals globally - STRICT ENFORCEMENT */
 * {
-  font-variant-numeric: lining-nums tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums !important;
+  -webkit-font-feature-settings: 'tnum' !important;
+  font-feature-settings: 'tnum' !important;
 }
 
 body,

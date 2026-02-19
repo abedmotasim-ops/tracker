@@ -60,7 +60,7 @@ export default function Members() {
             onClick={() => navigate('/')}
             className="gap-2 mb-4"
           >
-            {language === 'ar' ? '← العودة للرئيسية' : language === 'en' ? '← Back to Home' : '← Zurück zur Startseite'}
+            {`← ${t('backToHome')}`}
           </Button>
           <div className="flex justify-between items-start">
             <div style={{ flex: 1 }}>
@@ -73,7 +73,7 @@ export default function Members() {
                 className="gap-2 bg-indigo-600 hover:bg-indigo-700"
               >
                 <Plus className="w-4 h-4" />
-                {language === 'ar' ? 'إضافة عضو' : language === 'en' ? 'Add Member' : 'Mitglied hinzufügen'}
+                {t('addMember')}
               </Button>
             )}
           </div>
@@ -166,7 +166,7 @@ export default function Members() {
                       </div>
                       {isAdmin && (
                         <div className="flex justify-between pt-2 border-t">
-                          <span className="text-gray-600">{language === 'ar' ? 'النشاطات' : language === 'en' ? 'Activities' : 'Aktivitäten'}:</span>
+                          <span className="text-gray-600">{t('activities')}:</span>
                           <span className="font-semibold text-indigo-600">
                             {getActivitiesForUser(user.id).length}
                           </span>
@@ -184,7 +184,7 @@ export default function Members() {
                             onClick={() => setSelectedUserActivities(selectedUserActivities === user.id ? null : user.id)}
                           >
                             <Activity className="w-4 h-4" />
-                            {language === 'ar' ? 'النشاطات' : language === 'en' ? 'Activities' : 'Aktivitäten'}
+                            {t('activities')}
                           </Button>
                           <Button
                             variant="outline"
@@ -203,7 +203,7 @@ export default function Members() {
                     {isAdmin && selectedUserActivities === user.id && (
                       <div className="mt-4 pt-4 border-t">
                         <p className="font-semibold mb-3 text-sm">
-                          {language === 'ar' ? 'نشاطات العضو' : language === 'en' ? 'Member Activities' : 'Aktivitäten des Mitglieds'}
+                          {language === 'ar' ? `${t('memberName')} ${t('activities')}` : language === 'en' ? 'Member Activities' : `${t('memberName')} ${t('activities')}`}
                         </p>
                         {getActivitiesForUser(user.id).length === 0 ? (
                           <p className="text-sm text-gray-500">{t('noData')}</p>
@@ -216,7 +216,7 @@ export default function Members() {
                                   <span className="text-gray-600">{formatDateEnglishNumeric(activity.date)}</span>
                                 </div>
                                 <p className="text-gray-600 mt-1">
-                                  {language === 'ar' ? 'المستفيدين' : language === 'en' ? 'Beneficiaries' : 'Begünstigte'}: {activity.beneficiaries}
+                                  {t('beneficiaries')}: {activity.beneficiaries}
                                 </p>
                               </div>
                             ))}

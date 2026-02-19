@@ -172,7 +172,7 @@ export default function Activities() {
             onClick={() => navigate('/')}
             className="gap-2 mb-4"
           >
-            {language === 'ar' ? '← العودة للرئيسية' : language === 'en' ? '← Back to Home' : '← Zurück zur Startseite'}
+            {language === 'ar' ? `← ${t('backToHome')}` : language === 'en' ? '← Back to Home' : `← ${t('backToHome')}`}
           </Button>
           <h1 className="text-3xl font-bold text-gray-900">{t('activities')}</h1>
           <p className="text-gray-600 mt-2">{t('recentActivities')}</p>

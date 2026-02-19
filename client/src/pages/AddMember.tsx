@@ -95,14 +95,14 @@ export default function AddMember() {
           style={{ textAlign }}
         >
           <ArrowLeft className="w-4 h-4" />
-          {language === 'ar' ? 'العودة للأعضاء' : language === 'en' ? 'Back to Members' : 'Zurück zu Mitgliedern'}
+          {`← ${t('backToHome')}`}
         </Button>
 
         {/* Main Card */}
         <Card className="shadow-lg">
           <CardHeader className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white">
             <CardTitle style={{ textAlign }}>
-              {language === 'ar' ? 'إضافة عضو جديد' : language === 'en' ? 'Add New Member' : 'Neues Mitglied hinzufügen'}
+              {t('addMember')}
             </CardTitle>
           </CardHeader>
 
@@ -112,7 +112,7 @@ export default function AddMember() {
               <div>
                 <Label htmlFor="email" style={{ textAlign }} className="flex items-center gap-2 mb-2">
                   <Mail className="w-4 h-4" />
-                  {t('invalidEmail') === 'بريد إلكتروني غير صحيح' ? 'البريد الإلكتروني' : 'Email'}
+                  {t('invalidEmail') === 'بريد إلكتروني غير صحيح' ? t('invalidEmail') : 'Email'}
                 </Label>
                 <Input
                   id="email"
@@ -126,7 +126,7 @@ export default function AddMember() {
                   disabled={isSubmitting}
                 />
                 <p className="text-sm text-gray-500 mt-1" style={{ textAlign }}>
-                  {language === 'ar' ? 'أدخل البريد الإلكتروني الفريد للعضو' : language === 'en' ? 'Enter the unique email for the member' : 'Geben Sie die eindeutige E-Mail des Mitglieds ein'}
+                  {language === 'ar' ? t('enterBeneficiaries') : language === 'en' ? 'Enter the unique email for the member' : 'Geben Sie die eindeutige E-Mail des Mitglieds ein'}
                 </p>
               </div>
 
@@ -142,12 +142,12 @@ export default function AddMember() {
                   name="name"
                   value={formData.name}
                   onChange={handleInputChange}
-                  placeholder={language === 'ar' ? 'اسم العضو' : language === 'en' ? 'Member name' : 'Mitgliedername'}
+                  placeholder={language === 'ar' ? t('memberName') : language === 'en' ? 'Member name' : 'Mitgliedername'}
                   className="w-full"
                   disabled={isSubmitting}
                 />
                 <p className="text-sm text-gray-500 mt-1" style={{ textAlign }}>
-                  {language === 'ar' ? 'أدخل اسم العضو الكامل' : language === 'en' ? 'Enter the full name of the member' : 'Geben Sie den vollständigen Namen des Mitglieds ein'}
+                  {language === 'ar' ? t('memberName') : language === 'en' ? 'Enter the full name of the member' : 'Geben Sie den vollständigen Namen des Mitglieds ein'}
                 </p>
               </div>
 
@@ -163,15 +163,15 @@ export default function AddMember() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="user">
-                      {language === 'ar' ? 'مستخدم عادي' : language === 'en' ? 'Regular User' : 'Normaler Benutzer'}
+                      {language === 'ar' ? t('user') : language === 'en' ? 'Regular User' : 'Normaler Benutzer'}
                     </SelectItem>
                     <SelectItem value="admin">
-                      {language === 'ar' ? 'مسؤول' : language === 'en' ? 'Administrator' : 'Administrator'}
+                      {language === 'ar' ? t('admin') : language === 'en' ? 'Administrator' : 'Administrator'}
                     </SelectItem>
                   </SelectContent>
                 </Select>
                 <p className="text-sm text-gray-500 mt-1" style={{ textAlign }}>
-                  {language === 'ar' ? 'اختر دور العضو في النظام' : language === 'en' ? 'Select the member role in the system' : 'Wählen Sie die Rolle des Mitglieds im System'}
+                  {language === 'ar' ? t('role') : language === 'en' ? 'Select the member role in the system' : 'Wählen Sie die Rolle des Mitglieds im System'}
                 </p>
               </div>
 
@@ -179,15 +179,15 @@ export default function AddMember() {
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                 <p className="text-sm text-gray-700" style={{ textAlign }}>
                   <strong>
-                    {language === 'ar' ? 'الأدوار:' : language === 'en' ? 'Roles:' : 'Rollen:'}
+                    {language === 'ar' ? t('role') : language === 'en' ? 'Roles:' : 'Rollen:'}
                   </strong>
                 </p>
                 <ul className="text-sm text-gray-600 mt-2 space-y-1" style={{ textAlign }}>
                   <li>
-                    <strong>{t('admin')}</strong>: {language === 'ar' ? 'يمكنه إدارة جميع البيانات والأعضاء' : language === 'en' ? 'Can manage all data and members' : 'Kann alle Daten und Mitglieder verwalten'}
+                    <strong>{t('admin')}</strong>: {language === 'ar' ? t('admin') : language === 'en' ? 'Can manage all data and members' : 'Kann alle Daten und Mitglieder verwalten'}
                   </li>
                   <li>
-                    <strong>{t('user')}</strong>: {language === 'ar' ? 'يمكنه إضافة وتعديل نشاطاته فقط' : language === 'en' ? 'Can only add and edit their own activities' : 'Kann nur ihre eigenen Aktivitäten hinzufügen und bearbeiten'}
+                    <strong>{t('user')}</strong>: {language === 'ar' ? t('user') : language === 'en' ? 'Can only add and edit their own activities' : 'Kann nur ihre eigenen Aktivitäten hinzufügen und bearbeiten'}
                   </li>
                 </ul>
               </div>
@@ -208,7 +208,7 @@ export default function AddMember() {
                   className="bg-indigo-600 hover:bg-indigo-700 gap-2"
                 >
                   {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {language === 'ar' ? 'إضافة العضو' : language === 'en' ? 'Add Member' : 'Mitglied hinzufügen'}
+                  {t('addMember')}
                 </Button>
               </div>
             </form>
@@ -220,10 +220,10 @@ export default function AddMember() {
           <CardContent className="p-4">
             <p className="text-sm text-gray-700" style={{ textAlign }}>
               <strong>
-                {language === 'ar' ? 'ملاحظة:' : language === 'en' ? 'Note:' : 'Hinweis:'}
+                {language === 'ar' ? t('required') : language === 'en' ? 'Note:' : 'Hinweis:'}
               </strong>
               {' '}
-              {language === 'ar' ? 'سيتم إرسال رابط دعوة للعضو الجديد عبر البريد الإلكتروني' : language === 'en' ? 'An invitation link will be sent to the new member via email' : 'Ein Einladungslink wird an das neue Mitglied per E-Mail gesendet'}
+              {language === 'ar' ? t('success') : language === 'en' ? 'An invitation link will be sent to the new member via email' : 'Ein Einladungslink wird an das neue Mitglied per E-Mail gesendet'}
             </p>
           </CardContent>
         </Card>
