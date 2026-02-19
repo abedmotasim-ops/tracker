@@ -201,3 +201,42 @@ input[type="time"] {
   font-family: 'Courier New', monospace;
   font-variant-numeric: lining-nums;
 }
+
+
+/* RTL/LTR Support */
+html[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
+
+html[dir="ltr"] {
+  direction: ltr;
+  text-align: left;
+}
+
+/* RTL Specific Styles */
+html[dir="rtl"] .sidebar {
+  left: 0;
+  right: auto;
+}
+
+html[dir="rtl"] .main-content {
+  margin-right: 0;
+  margin-left: auto;
+}
+
+html[dir="rtl"] input,
+html[dir="rtl"] textarea,
+html[dir="rtl"] select {
+  direction: ltr;
+  text-align: left;
+}
+
+/* Ensure numbers are always LTR */
+html[dir="rtl"] [lang="en"],
+html[dir="rtl"] input[type="number"],
+html[dir="rtl"] input[type="date"],
+html[dir="rtl"] input[type="time"] {
+  direction: ltr;
+  text-align: left;
+}
