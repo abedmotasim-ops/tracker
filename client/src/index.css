@@ -240,3 +240,216 @@ html[dir="rtl"] input[type="time"] {
   direction: ltr;
   text-align: left;
 }
+
+/* ============================================
+   GLOBAL NUMBER FORMATTING ENFORCEMENT
+   ============================================
+   These styles ensure ALL numbers across the
+   entire website are displayed in Western
+   Arabic numerals (1234567890) regardless of
+   the selected language.
+*/
+
+/* Force English numerals globally */
+* {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+body,
+html {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* All text elements */
+p, span, div, h1, h2, h3, h4, h5, h6,
+button, a, label, input, textarea, select {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Table cells */
+td, th {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Form elements */
+input,
+textarea,
+select,
+button {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Specific input types */
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="email"],
+input[type="tel"],
+input[type="text"] {
+  font-variant-numeric: lining-nums tabular-nums;
+  direction: ltr;
+  text-align: left;
+}
+
+/* Chart and data visualization elements */
+.recharts-text,
+.recharts-cartesian-axis-tick,
+.recharts-legend-item,
+.recharts-tooltip {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Statistics and metrics display */
+.stat-value,
+.metric-value,
+.counter,
+.number-display {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Table data */
+table {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Ensure no Arabic numbers appear in any element */
+[data-number],
+[data-value],
+[data-amount],
+[data-count] {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* RTL-specific: Force LTR for all numeric content */
+html[dir="rtl"] *:not(input):not(textarea):not(select) {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Monospace font for numbers to ensure consistency */
+.number-field,
+.amount-field,
+.quantity-field,
+.date-field,
+.time-field {
+  font-family: 'Courier New', 'Monaco', monospace;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Date and time display */
+.date-display,
+.time-display,
+.datetime-display {
+  font-family: 'Courier New', 'Monaco', monospace;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Currency and financial values */
+.currency,
+.amount,
+.price,
+.value {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Percentages and ratios */
+.percentage,
+.ratio,
+.progress {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Badge and label numbers */
+.badge,
+.label,
+.tag {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Card and component numbers */
+.card,
+.component,
+.widget {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Ensure placeholder text also uses English numbers */
+input::placeholder,
+textarea::placeholder {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Button text with numbers */
+button,
+[role="button"] {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Links with numbers */
+a {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* List items with numbers */
+li,
+ol,
+ul {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Dialog and modal content */
+[role="dialog"],
+.modal,
+.dialog {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Tooltip and popover content */
+.tooltip,
+.popover,
+[role="tooltip"] {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Notification and alert content */
+.notification,
+.alert,
+.toast {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Form validation messages */
+.error-message,
+.success-message,
+.warning-message,
+.info-message {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Breadcrumb and navigation numbers */
+.breadcrumb,
+.pagination,
+.navigation {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Sidebar and menu items */
+.sidebar,
+.menu,
+.nav {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Header and footer */
+header,
+footer,
+.header,
+.footer {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Main content area */
+main,
+.main,
+.content {
+  font-variant-numeric: lining-nums tabular-nums;
+}
