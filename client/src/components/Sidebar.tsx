@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { useAuth } from '@/_core/hooks/useAuth';
+import { useLanguage } from '@/hooks/useLanguage';
 import { Button } from '@/components/ui/button';
 import {
   Home,
@@ -17,25 +18,26 @@ import {
 } from 'lucide-react';
 
 interface NavItem {
-  label: string;
+  labelKey: string;
   icon: React.ReactNode;
   path: string;
 }
 
-const navItems: NavItem[] = [
-  { label: 'الرئيسية', icon: <Home className="w-5 h-5" />, path: '/' },
-  { label: 'إضافة نشاط', icon: <Plus className="w-5 h-5" />, path: '/add-activity' },
-  { label: 'النشاطات', icon: <List className="w-5 h-5" />, path: '/activities' },
-  { label: 'الإحصائيات', icon: <BarChart3 className="w-5 h-5" />, path: '/statistics' },
-  { label: 'التقارير', icon: <FileText className="w-5 h-5" />, path: '/reports' },
-  { label: 'إدارة الأعضاء', icon: <Users className="w-5 h-5" />, path: '/members' },
-];
-
 export function Sidebar() {
-  const [isOpen, setIsOpen] = useState(true); // Desktop: always open
-  const [isMobileOpen, setIsMobileOpen] = useState(false); // Mobile: toggle
+  const [isOpen, setIsOpen] = useState(true);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [location, navigate] = useLocation();
   const { logout } = useAuth();
+  const { t } = useLanguage();
+
+  const navItems: NavItem[] = [
+    { labelKey: 'home', icon: <Home className="w-5 h-5" />, path: '/' },
+    { labelKey: 'addActivity', icon: <Plus className="w-5 h-5" />, path: '/add-activity' },
+    { labelKey: 'activities', icon: <List className="w-5 h-5" />, path: '/activities' },
+    { labelKey: 'statistics', icon: <BarChart3 className="w-5 h-5" />, path: '/statistics' },
+    { labelKey: 'reports', icon: <FileText className="w-5 h-5" />, path: '/reports' },
+    { labelKey: 'members', icon: <Users className="w-5 h-5" />, path: '/members' },
+  ];
 
   const handleNavigation = (path: string) => {
     navigate(path);
@@ -58,7 +60,7 @@ export function Sidebar() {
       <button
         onClick={toggleSidebar}
         className="hidden md:fixed md:block top-4 right-4 z-40 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg p-2 shadow-lg transition-all pr-12"
-        title={isOpen ? 'طي الشريط الجانبي' : 'فرد الشريط الجانبي'}
+        title={isOpen ? 'طي' : 'فرد'}
       >
         {isOpen ? <ChevronLeft className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
       </button>
@@ -78,113 +80,82 @@ export function Sidebar() {
         } overflow-hidden`}
       >
         {/* Header */}
-        <div className="bg-gradient-to-b from-indigo-600 to-indigo-700 text-white p-6">
-          {isOpen && (
-            <>
-              <h2 className="text-xl font-bold text-right">متتبع النشاطات</h2>
-              <p className="text-indigo-100 text-sm text-right mt-1">إدارة المبادرات</p>
-            </>
-          )}
+        <div className="p-6 border-b">
+          <h1 className="text-xl font-bold text-indigo-600">Tracker</h1>
         </div>
 
-        {/* Navigation Items */}
+        {/* Navigation */}
         <nav className="p-4 space-y-2">
           {navItems.map((item) => (
             <button
               key={item.path}
               onClick={() => handleNavigation(item.path)}
-              className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-colors text-right ${
-                location === item.path
-                  ? 'bg-indigo-100 text-indigo-600 font-semibold'
-                  : 'text-gray-700 hover:bg-gray-100'
-              }`}
-              title={!isOpen ? item.label : ''}
-            >
-              <ChevronRight className="w-4 h-4" />
-              {isOpen && (
-                <div className="flex items-center gap-3 flex-1">
-                  {item.icon}
-                  <span>{item.label}</span>
-                </div>
-              )}
-              {!isOpen && <div className="flex-1 flex justify-center">{item.icon}</div>}
-            </button>
-          ))}
-        </nav>
-
-        {/* Divider */}
-        {isOpen && <div className="border-t border-gray-200 mx-4" />}
-
-        {/* Logout Button */}
-        {isOpen && (
-          <div className="p-4">
-            <Button
-              onClick={handleLogout}
-              variant="outline"
-              className="w-full justify-center gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
-            >
-              <LogOut className="w-4 h-4" />
-              تسجيل الخروج
-            </Button>
-          </div>
-        )}
-      </div>
-
-      {/* Mobile Sidebar */}
-      <div
-        className={`fixed md:hidden right-0 top-0 h-screen w-64 bg-white shadow-lg transform transition-transform duration-300 z-30 ${
-          isMobileOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
-      >
-        {/* Header */}
-        <div className="bg-gradient-to-b from-indigo-600 to-indigo-700 text-white p-6">
-          <h2 className="text-xl font-bold text-right">متتبع النشاطات</h2>
-          <p className="text-indigo-100 text-sm text-right mt-1">إدارة المبادرات</p>
-        </div>
-
-        {/* Navigation Items */}
-        <nav className="p-4 space-y-2">
-          {navItems.map((item) => (
-            <button
-              key={item.path}
-              onClick={() => handleNavigation(item.path)}
-              className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-colors text-right ${
+              className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-colors ${
                 location === item.path
                   ? 'bg-indigo-100 text-indigo-600 font-semibold'
                   : 'text-gray-700 hover:bg-gray-100'
               }`}
             >
-              <ChevronRight className="w-4 h-4" />
-              <div className="flex items-center gap-3 flex-1">
-                {item.icon}
-                <span>{item.label}</span>
-              </div>
+              {item.icon}
+              <span>{t(item.labelKey as any)}</span>
             </button>
           ))}
         </nav>
 
-        {/* Divider */}
-        <div className="border-t border-gray-200 mx-4" />
-
         {/* Logout Button */}
-        <div className="p-4">
+        <div className="absolute bottom-4 right-4 left-4">
           <Button
             onClick={handleLogout}
             variant="outline"
-            className="w-full justify-center gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+            className="w-full flex items-center gap-2"
           >
             <LogOut className="w-4 h-4" />
-            تسجيل الخروج
+            {t('logout' as any)}
           </Button>
         </div>
       </div>
 
-      {/* Mobile Overlay */}
+      {/* Mobile Sidebar */}
       {isMobileOpen && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-20 md:hidden"
-          onClick={() => setIsMobileOpen(false)}
-        />
+        <div className="fixed inset-0 z-30 md:hidden">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setIsMobileOpen(false)} />
+          <div className="absolute right-0 top-0 h-screen w-64 bg-white shadow-lg">
+            {/* Header */}
+            <div className="p-6 border-b">
+              <h1 className="text-xl font-bold text-indigo-600">{t('appTitle')}</h1>
+            </div>
+
+            {/* Navigation */}
+            <nav className="p-4 space-y-2">
+              {navItems.map((item) => (
+                <button
+                  key={item.path}
+                  onClick={() => handleNavigation(item.path)}
+                  className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-colors ${
+                    location === item.path
+                      ? 'bg-indigo-100 text-indigo-600 font-semibold'
+                      : 'text-gray-700 hover:bg-gray-100'
+                  }`}
+                >
+                  {item.icon}
+                  <span>{t(item.labelKey as any)}</span>
+                </button>
+              ))}
+            </nav>
+
+            {/* Logout Button */}
+            <div className="absolute bottom-4 right-4 left-4">
+              <Button
+                onClick={handleLogout}
+                variant="outline"
+                className="w-full flex items-center gap-2"
+              >
+                <LogOut className="w-4 h-4" />
+                {t('logout' as any)}
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );

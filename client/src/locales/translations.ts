@@ -2,12 +2,16 @@ export const translations = {
   ar: {
     // Navigation
     home: 'الرئيسية',
+    addActivity: 'إضافة نشاط',
     activities: 'النشاطات',
     statistics: 'الإحصائيات',
     reports: 'التقارير',
-    members: 'الأعضاء',
+    members: 'إدارة الأعضاء',
     settings: 'الإعدادات',
     logout: 'تسجيل الخروج',
+    appTitle: 'متتبع نشاطات المؤسسة',
+    collapseSidebar: 'طي الشريط الجانبي',
+    expandSidebar: 'فرد الشريط الجانبي',
     
     // Home Page
     welcomeTitle: 'مرحباً بك في متتبع نشاطات المؤسسة',
@@ -107,7 +111,7 @@ export const translations = {
     detailsByType: 'التفاصيل حسب النوع',
     
     // Add Activity Page
-    addActivity: 'إضافة نشاط',
+    activityDetailsForm: 'إضافة نشاط',
     activityDetails: 'تفاصيل النشاط',
     quantity: 'الكمية',
     duration: 'المدة',
@@ -176,12 +180,16 @@ export const translations = {
   en: {
     // Navigation
     home: 'Home',
+    addActivity: 'Add Activity',
     activities: 'Activities',
     statistics: 'Statistics',
     reports: 'Reports',
-    members: 'Members',
+    members: 'Manage Members',
     settings: 'Settings',
     logout: 'Logout',
+    appTitle: 'Institution Activities Tracker',
+    collapseSidebar: 'Collapse Sidebar',
+    expandSidebar: 'Expand Sidebar',
     
     // Home Page
     welcomeTitle: 'Welcome to Institution Activities Tracker',
@@ -283,7 +291,7 @@ export const translations = {
     detailsByType: 'Details by Type',
     
     // Add Activity Page
-    addActivity: 'Add Activity',
+    activityDetailsForm: 'Add Activity',
     activityDetails: 'Activity Details',
     quantity: 'Quantity',
     duration: 'Duration',
@@ -352,12 +360,16 @@ export const translations = {
   de: {
     // Navigation
     home: 'Startseite',
+    addActivity: 'Aktivität hinzufügen',
     activities: 'Aktivitäten',
     statistics: 'Statistiken',
     reports: 'Berichte',
-    members: 'Mitglieder',
+    members: 'Mitglieder verwalten',
     settings: 'Einstellungen',
     logout: 'Abmelden',
+    appTitle: 'Institution Activities Tracker',
+    collapseSidebar: 'Seitenleiste ausblenden',
+    expandSidebar: 'Seitenleiste erweitern',
     
     // Home Page
     welcomeTitle: 'Willkommen bei Institution Activities Tracker',
@@ -459,7 +471,7 @@ export const translations = {
     detailsByType: 'Details nach Typ',
     
     // Add Activity Page
-    addActivity: 'Aktivität hinzufügen',
+    activityDetailsForm: 'Aktivität hinzufügen',
     activityDetails: 'Aktivitätsdetails',
     quantity: 'Menge',
     duration: 'Dauer',
