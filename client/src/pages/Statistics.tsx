@@ -22,6 +22,7 @@ const activityTypeLabels: Record<string, { label: string; icon: string; color: s
 
 export default function Statistics() {
   const [, navigate] = useLocation();
+  const { t, language } = useLanguage();
   const [filterType, setFilterType] = useState('all');
   const [filterDateFrom, setFilterDateFrom] = useState('');
   const [filterDateTo, setFilterDateTo] = useState('');

@@ -7,10 +7,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Globe } from 'lucide-react';
+import { Globe, Check } from 'lucide-react';
 
 export function LanguageSwitcher() {
   const { language, setLanguage, t } = useLanguage();
+
+  const languages = [
+    { code: 'ar', name: 'العربية' },
+    { code: 'en', name: 'English' },
+    { code: 'de', name: 'Deutsch' },
+  ];
+
+  const currentLang = languages.find(l => l.code === language);
 
   return (
     <div className="flex items-center gap-2">
@@ -20,9 +28,16 @@ export function LanguageSwitcher() {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="ar">العربية</SelectItem>
-          <SelectItem value="en">English</SelectItem>
-          <SelectItem value="de">Deutsch</SelectItem>
+          {languages.map((lang) => (
+            <SelectItem key={lang.code} value={lang.code}>
+              <div className="flex items-center gap-2">
+                {language === lang.code && (
+                  <Check className="w-4 h-4 text-green-600" />
+                )}
+                <span>{lang.name}</span>
+              </div>
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
     </div>

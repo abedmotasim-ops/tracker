@@ -10,6 +10,7 @@ import { formatDateEnglishNumeric, formatNumberEnglish } from '@/lib/dateFormatt
 import { BarChart, Bar, PieChart, Pie, Cell, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { exportToExcel, exportToPDF } from '@/lib/export';
 import { toast } from 'sonner';
+import { useLanguage } from '@/hooks/useLanguage';
 
 const activityTypeLabels: Record<string, { label: string; icon: string; color: string }> = {
   food: { label: 'طعام', icon: '🍲', color: '#FF6B6B' },
@@ -23,6 +24,7 @@ const activityTypeLabels: Record<string, { label: string; icon: string; color: s
 
 export default function Reports() {
   const [, navigate] = useLocation();
+  const { t, language } = useLanguage();
   const [selectedMonth, setSelectedMonth] = useState(new Date().toISOString().slice(0, 7));
   const [selectedType, setSelectedType] = useState<string>('all');
   const [fromDate, setFromDate] = useState('');
