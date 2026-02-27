@@ -9,7 +9,7 @@ export const users = mysqlTable("users", {
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
-  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  role: mysqlEnum("role", ["user", "admin", "doctor", "photographer"]).default("user").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -118,6 +118,67 @@ export const organizationMembers = mysqlTable('organizationMembers', {
 });
 
 export type OrganizationMember = typeof organizationMembers.$inferSelect;
+
+/**
+ * Medical Medicines/Supplies - list of medicines for medical activities
+ */
+export const medicalMedicines = mysqlTable('medicalMedicines', {
+  id: int('id').autoincrement().primaryKey(),
+  name: varchar('name', { length: 255 }).notNull(),
+  category: varchar('category', { length: 100 }).notNull(),
+  unit: varchar('unit', { length: 50 }).default('piece'),
+  quantity: int('quantity').default(0),
+  createdAt: timestamp('createdAt').defaultNow().notNull(),
+  updatedAt: timestamp('updatedAt').defaultNow().onUpdateNow().notNull(),
+});
+
+export type MedicalMedicine = typeof medicalMedicines.$inferSelect;
+export type InsertMedicalMedicine = typeof medicalMedicines.$inferInsert;
+
+/**
+ * Activity Medicines - tracks medicines used in medical activities
+ */
+export const activityMedicines = mysqlTable('activityMedicines', {
+  id: int('id').autoincrement().primaryKey(),
+  activityId: int('activityId').notNull().references(() => activities.id, { onDelete: 'cascade' }),
+  medicineId: int('medicineId').notNull().references(() => medicalMedicines.id),
+  quantity: int('quantity').notNull().default(1),
+  notes: text('notes'),
+  createdAt: timestamp('createdAt').defaultNow().notNull(),
+});
+
+export type ActivityMedicine = typeof activityMedicines.$inferSelect;
+export type InsertActivityMedicine = typeof activityMedicines.$inferInsert;
+
+/**
+ * Camps - stores food distribution camps
+ */
+export const camps = mysqlTable('camps', {
+  id: int('id').autoincrement().primaryKey(),
+  name: varchar('name', { length: 255 }).notNull().unique(),
+  location: varchar('location', { length: 255 }),
+  description: text('description'),
+  createdAt: timestamp('createdAt').defaultNow().notNull(),
+  updatedAt: timestamp('updatedAt').defaultNow().onUpdateNow().notNull(),
+});
+
+export type Camp = typeof camps.$inferSelect;
+export type InsertCamp = typeof camps.$inferInsert;
+
+/**
+ * Activity Incentives - tracks incentives/wages for activities
+ */
+export const activityIncentives = mysqlTable('activityIncentives', {
+  id: int('id').autoincrement().primaryKey(),
+  activityId: int('activityId').notNull().references(() => activities.id, { onDelete: 'cascade' }),
+  amount: int('amount').notNull(),
+  currency: varchar('currency', { length: 3 }).default('USD'),
+  notes: text('notes'),
+  createdAt: timestamp('createdAt').defaultNow().notNull(),
+});
+
+export type ActivityIncentive = typeof activityIncentives.$inferSelect;
+export type InsertActivityIncentive = typeof activityIncentives.$inferInsert;
 export type InsertOrganizationMember = typeof organizationMembers.$inferInsert;
 
 /**
