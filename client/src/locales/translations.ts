@@ -12,6 +12,10 @@ export const translations = {
     appTitle: 'متتبع نشاطات المؤسسة',
     collapseSidebar: 'طي الشريط الجانبي',
     expandSidebar: 'فرد الشريط الجانبي',
+    selectActivityType: 'اختر نوع النشاط',
+    food_packages: 'طرود غذائية',
+    health_packages: 'طرود صحية',
+    enter_location: 'أدخل موقع النشاط',
     
     // Home Page
     welcomeTitle: 'مرحباً بك في متتبع نشاطات المؤسسة',
@@ -43,7 +47,6 @@ export const translations = {
     viewChanges: 'عرض التعديلات',
     search: 'بحث',
     selectMonth: 'اختر الشهر',
-    selectActivityType: 'اختر نوع النشاط',
     selectActivityTypeDescription: 'اختر نوع النشاط الذي تريد إضافته',
     customActivityType: 'نوع نشاط مخصص',
     enterCustomActivityType: 'أدخل نوع النشاط المخصص',
@@ -191,6 +194,10 @@ export const translations = {
     lastLogin: 'آخر دخول',
   },
   en: {
+    selectActivityType: 'Select Activity Type',
+    food_packages: 'Food Packages',
+    health_packages: 'Health Packages',
+    enter_location: 'Enter Location',
     // Navigation
     home: 'Home',
     addActivity: 'Add Activity',
@@ -235,7 +242,6 @@ export const translations = {
     viewChanges: 'View Changes',
     search: 'Search',
     selectMonth: 'Select Month',
-    selectActivityType: 'Select Activity Type',
     
     // Filters
     filterByType: 'Filter by Type',
@@ -371,6 +377,10 @@ export const translations = {
     lastLogin: 'Last Login',
   },
   de: {
+    selectActivityType: 'Aktivitätstyp auswählen',
+    food_packages: 'Lebensmittelpakete',
+    health_packages: 'Gesundheitspakete',
+    enter_location: 'Ort eingeben',
     // Navigation
     home: 'Startseite',
     addActivity: 'Aktivität hinzufügen',
@@ -416,7 +426,6 @@ export const translations = {
     viewChanges: 'Änderungen anzeigen',
     search: 'Suche',
     selectMonth: 'Monat auswählen',
-    selectActivityType: 'Aktivitätstyp auswählen',
     
     // Filters
     filterByType: 'Nach Typ filtern',

@@ -15,7 +15,9 @@ import Activities from "./pages/Activities";
 import Statistics from "./pages/Statistics";
 import Reports from "./pages/Reports";
 import Members from "./pages/Members";
-import AddMember from "./pages/AddMember";
+import AddMember from '@/pages/AddMember';
+import SelectActivityType from '@/pages/SelectActivityType';
+import AddActivityForm from '@/pages/AddActivityForm';
 
 function Router({ sidebarOpen }: { sidebarOpen: boolean }) {
   return (
@@ -29,6 +31,8 @@ function Router({ sidebarOpen }: { sidebarOpen: boolean }) {
         <Route path="/reports" component={Reports} />
         <Route path="/members" component={Members} />
         <Route path="/add-member" component={AddMember} />
+        <Route path="/select-activity-type" component={SelectActivityType} />
+        <Route path="/add-activity/:type" component={AddActivityForm} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>
