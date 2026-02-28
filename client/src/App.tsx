@@ -19,6 +19,7 @@ import AddMember from '@/pages/AddMember';
 import SelectActivityType from '@/pages/SelectActivityType';
 import ActivityFormPage from '@/pages/ActivityFormPage';
 import OutgoingAmounts from '@/pages/OutgoingAmounts';
+import IncomingAmounts from '@/pages/IncomingAmounts';
 
 function Router({ sidebarOpen }: { sidebarOpen: boolean }) {
   return (
@@ -35,6 +36,7 @@ function Router({ sidebarOpen }: { sidebarOpen: boolean }) {
         <Route path="/select-activity-type" component={SelectActivityType} />
         <Route path="/add-activity/:type" component={ActivityFormPage} />
         <Route path="/outgoing-amounts" component={OutgoingAmounts} />
+        <Route path="/incoming-amounts" component={IncomingAmounts} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>

@@ -14,7 +14,7 @@ import { getLoginUrl } from '@/const';
 import { useLanguage } from '@/hooks/useLanguage';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { trpc } from '@/lib/trpc';
-import { Calendar, Users, TrendingUp, Plus, Camera, List } from 'lucide-react';
+import { Calendar, Users, TrendingUp, Plus, Camera, List, ArrowUp, ArrowDown, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatDateNumeric, getTextAlign, getTextDirection, formatNumberEnglish } from '@/lib/dateFormatter';
 
@@ -185,36 +185,50 @@ export default function Home() {
       </Card>
 
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        {/* Total Activities */}
-        <Card>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Incoming Amounts */}
+        <Card className="cursor-pointer hover:shadow-lg transition" onClick={() => navigate('/incoming-amounts')}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t('totalActivities')}</CardTitle>
-            <List className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">المبالغ الواردة</CardTitle>
+            <ArrowDown className="h-4 w-4 text-green-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold" lang="en">
-              {formatNumberEnglish((statsData?.totalActivities as unknown as number) || 0)}
+            <div className="text-2xl font-bold text-green-600" lang="en">
+              $5,000
             </div>
-            <p className="text-xs text-muted-foreground">{t('currentMonth')}</p>
+            <p className="text-xs text-muted-foreground">إجمالي الواردات</p>
           </CardContent>
         </Card>
 
-        {/* Monthly Activities */}
-        <Card>
+        {/* Outgoing Amounts */}
+        <Card className="cursor-pointer hover:shadow-lg transition" onClick={() => navigate('/outgoing-amounts')}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t('monthlyActivities')}</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">المبالغ الصادرة</CardTitle>
+            <ArrowUp className="h-4 w-4 text-red-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold" lang="en">
-              {formatNumberEnglish(getCurrentMonthActivities().length)}
+            <div className="text-2xl font-bold text-red-600" lang="en">
+              $3,200
             </div>
-            <p className="text-xs text-muted-foreground">{t('currentMonth')}</p>
+            <p className="text-xs text-muted-foreground">إجمالي الصادرات</p>
           </CardContent>
         </Card>
 
-        {/* Total Beneficiaries (Today Only) */}
+        {/* Current Balance */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">الرصيد الحالي</CardTitle>
+            <Wallet className="h-4 w-4 text-blue-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-blue-600" lang="en">
+              $1,800
+            </div>
+            <p className="text-xs text-muted-foreground">الواردات - الصادرات</p>
+          </CardContent>
+        </Card>
+
+        {/* Total Beneficiaries */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{t('totalBeneficiaries')}</CardTitle>
@@ -223,20 +237,6 @@ export default function Home() {
           <CardContent>
             <div className="text-2xl font-bold" lang="en">
               {formatNumberEnglish(beneficiariesStats.beneficiaries)}
-            </div>
-            <p className="text-xs text-muted-foreground">{t('today')}</p>
-          </CardContent>
-        </Card>
-
-        {/* Total Amount (Today Only) */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t('totalAmount')}</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold" lang="en">
-              ${formatNumberEnglish(Number(amountStats.amount.toFixed(2)))}
             </div>
             <p className="text-xs text-muted-foreground">{t('today')}</p>
           </CardContent>
